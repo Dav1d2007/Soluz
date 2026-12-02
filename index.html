@@ -307,13 +307,12 @@
   <div class="section-head"><h3>1. Selecciona el equipo</h3><span class="badge">Kits publicados</span></div>
   <div class="field"><label for="quoteKit">Kit de interconexión</label>
   <select id="quoteKit">
-    <option value="link3">AFORE 3 kW · LinkSolar · $24,658.83</option>
-    <option value="serv3">AFORE 3 kW · SERVITEG · $28,558</option>
-    <option value="serv5">AFORE 5 kW · SERVITEG · $44,730</option>
-    <option value="serv10">AFORE 10 kW · SERVITEG · $84,848</option>
+    <option value="link3">AFORE 3 kW · Link Energy · $24,658.83</option>
+    <option value="link7">AFORE 7 kW · Link Energy · $55,331.01</option>
+    <option value="link10">AFORE 10 kW · Link Energy · $73,262.78</option>
   </select></div>
   <div id="quoteKitDetails" class="quote-details"></div>
-  <p class="note">Las potencias de los kits se publicitan en kW de inversor o sistema; no representan necesariamente la potencia exacta de los módulos instalados. Consulta la ficha técnica antes de comprar.</p>
+  <p class="note">Las potencias comercializadas corresponden a kits de inversor/sistema y no necesariamente a la potencia DC exacta. Los modelos de 7 y 10 kW solo tienen potencia DC inicial ilustrativa. Consulta la ficha técnica antes de comprar.</p>
   <div class="divider"></div>
   <div class="section-head"><h3>2. Servicios y accesorios</h3></div>
   <label class="solar-toggle"><input type="checkbox" id="quoteInstall" checked> Incluir paquete estimado de cableado, protecciones y mano de obra</label>
@@ -321,7 +320,7 @@
   <label class="solar-toggle"><input type="checkbox" id="quoteManage" checked> Incluir gestión de interconexión</label>
   <div class="field"><label for="quoteManagePrice">Presupuesto de gestión (MXN)</label><input type="number" id="quoteManagePrice" value="4500" min="0" max="1000000" step="100"></div>
   <div class="field" style="margin-top:13px"><label for="quoteExtraPrice">Otros costos / adecuaciones (MXN)</label><input type="number" id="quoteExtraPrice" value="0" min="0" max="10000000" step="100"></div>
-  <p class="note">Los <b>$14,500</b> y <b>$4,500</b> son importes de un <a href="https://kotiza.mx/cotizacion/paneles-solares" target="_blank" rel="noopener">ejemplo público de cotización de Kotiza.mx (2026)</a>, no ofertas de LinkSolar ni SERVITEG. Cambia estos valores según cotizaciones locales. El trámite ante CFE no tiene necesariamente un cargo oficial: aquí se considera solo la gestión privada.</p>
+  <p class="note">Los <b>$14,500</b> y <b>$4,500</b> son importes de un <a href="https://kotiza.mx/cotizacion/paneles-solares" target="_blank" rel="noopener">ejemplo público de cotización de Kotiza.mx (2026)</a>, no ofertas de Link Energy. Cambia estos valores según cotizaciones locales. El trámite ante CFE no tiene necesariamente un cargo oficial: aquí se considera solo la gestión privada.</p>
 </div>
 <div class="card col7">
   <div class="section-head"><h3>Presupuesto desglosado</h3><span class="pill gold">Calculado, no cotización vinculante</span></div>
@@ -370,7 +369,7 @@
 <div class="page-title"><div><h2>Fuentes verificables de precios</h2></div></div>
 <div class="grid">
 <div class="card col6"><h3>LinkSolar · ficha de proveedor</h3><p>Kit AFORE HNS3000TLKIT1, inversor de 3 kW, cinco módulos de 645 W, montaje y conectores. Precio publicado <b>$24,658.83 MXN con IVA incluido</b> al consultar la página.</p><a href="https://linksolar.mx/products/232867" target="_blank" rel="noopener">Consultar precio y componentes ↗</a></div>
-<div class="card col6"><h3>SERVITEG · catálogo de proveedor</h3><p>Precios publicados: kit AFORE 3 kW <b>$28,558</b>; 5 kW <b>$44,730</b>; 10 kW <b>$84,848</b> MXN. Los importes y existencia pueden cambiar.</p><a href="https://tienda.servitegseguridad.com.mx/energia-herramientas/?sub=Kits+Solares&amp;subcategoria=66417" target="_blank" rel="noopener">Consultar catálogo de kits solares ↗</a></div>
+<div class="card col6"><h3>Link Energy · kits alternativos</h3><p>La ficha del kit de 3 kW incluye en «Alternativas similares» un kit AFORE de <b>7 kW por $55,331.01</b> y otro de <b>10 kW por $73,262.78</b>, ambos anunciados en MXN con IVA incluido. Confirma existencias y componentes precisos por modelo.</p><a href="https://linksolar.mx/products/232867" target="_blank" rel="noopener">Revisar productos alternativos ↗</a></div>
 <div class="card col12"><h3>Kotiza.mx · ejemplo de presupuesto de instalación</h3><p class="note" style="margin-top:0">Referencia de mercado utilizada únicamente para ilustrar partidas adicionales: instalación, cableado y protecciones ($14,500); gestión ($4,500) en el ejemplo mostrado. No son precios confirmados para una obra específica ni ofertas de los vendedores de kits.</p><a href="https://kotiza.mx/cotizacion/paneles-solares" target="_blank" rel="noopener">Consultar ejemplo de cotización 2026 ↗</a></div>
 </div>
 </section>
@@ -558,12 +557,10 @@ updateSolar();
 (function(){
  const $q=id=>document.getElementById(id);if(!$q('quoteKit'))return;
  const urlLink='https://linksolar.mx/products/232867';
- const urlServ='https://tienda.servitegseguridad.com.mx/energia-herramientas/?sub=Kits+Solares&subcategoria=66417';
- const kits={
- link3:{name:'AFORE HNS3000TLKIT1 · LinkSolar',kw:3,dc:3.225,price:24658.83,url:urlLink,description:'Incluye inversor 3 kW, cinco paneles de 645 W (3.225 kWp DC), conectores y sistema de montaje. IVA incluido según proveedor.'},
- serv3:{name:'AFORE HNS3000TLKIT1 · SERVITEG',kw:3,dc:3.225,price:28558,url:urlServ,description:'El catálogo presenta kit 3 kW con cinco paneles de 645 W y montaje. Precio publicado en SERVITEG; comprobar IVA, envío y condiciones.'},
- serv5:{name:'AFORE HNS5000TLKIT1 · SERVITEG',kw:5,dc:5,price:44730,url:urlServ,description:'Kit de interconexión publicitado como 5 kW, con inversor, paneles y montaje. La potencia DC de 5 kWp es solo una suposición editable.'},
- serv10:{name:'AFORE HNS10000TLKIT1 · SERVITEG',kw:10,dc:10,price:84848,url:urlServ,description:'Kit de interconexión publicitado como 10 kW, con inversor, paneles y montaje. La potencia DC de 10 kWp es solo una suposición editable.'}
+  const kits={
+ link3:{name:'AFORE HNS3000TLKIT1 · Link Energy',kw:3,dc:3.225,price:24658.83,url:urlLink,description:'Inversor de 3 kW, cinco paneles de 645 W (3.225 kWp DC), conectores y estructura; IVA incluido según la ficha del proveedor.'},
+ link7:{name:'AFORE HNS7000TLKIT1 · Link Energy',kw:7,dc:7,price:55331.01,url:urlLink,description:'Kit de interconexión anunciado como 7 kW en el catálogo relacionado de Link Energy. El valor inicial de 7 kWp DC es una hipótesis editable; comprobar cantidad y potencia de paneles en el producto.'},
+ link10:{name:'AFORE HNS10000TLKIT1 · Link Energy',kw:10,dc:10,price:73262.78,url:urlLink,description:'Kit de interconexión anunciado como 10 kW en el catálogo relacionado de Link Energy. El valor inicial de 10 kWp DC es una hipótesis editable; comprobar cantidad y potencia de paneles en el producto.'}
  };
  const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
  const numeric=(id,min,max)=>{const n=+$q(id).value;return Number.isFinite(n)?Math.min(max,Math.max(min,n)):min};
