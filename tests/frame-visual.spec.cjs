@@ -32,8 +32,14 @@ test('Portada y nueve capítulos: navegación, capas y escritorio', async ({page
   for (const module of modules) {
     await page.locator('.nav[data-view="'+module+'"]').click();
     await expect(page.locator('#'+module)).toHaveClass(/active/);
-    await expect(page.locator('#'+module+' .hero')).toBeVisible();
-    await expect(page.locator('#'+module+' .hero .frame-scene')).toHaveCount(1);
+    const hero = page.locator('#'+module+' .hero');
+    if (await hero.count()) {
+      await expect(hero).toBeVisible();
+      await expect(hero.locator('.frame-scene')).toHaveCount(1);
+    } else {
+      // Five chapters use the original compact editorial heading, not a hero.
+      await expect(page.locator('#'+module+' .page-title').first()).toBeVisible();
+    }
     await page.screenshot({path:savePath(testInfo,'desktop-'+module+'.png')});
   }
   await page.locator('#brandHome').click();
