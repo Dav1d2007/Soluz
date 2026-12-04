@@ -241,12 +241,82 @@
  #aulaPrintContainer .study-report-footer{margin-top:18px}
 }
 #aulaPrintContainer{display:none}
+
+/* SOLUZ 2026 · Refinamiento visual final: portada y atlas */
+:root{--shadow:0 16px 54px rgba(16,50,73,.075)}
+body{background:radial-gradient(ellipse at 84% 0%,#ecf5f9 0%,transparent 38%),linear-gradient(180deg,#f5f9fc 0%,#f2f6f8 100%)}
+.sidebar{background:linear-gradient(178deg,#082b47,#0d304c 58%,#0b263e);border-right:1px solid rgba(255,255,255,.07)}
+.brand-home{transition:background .2s,transform .2s}.brand-home:hover{transform:translateY(-2px)}
+.nav{transition:background .2s,color .2s,transform .2s}.nav:hover{transform:translateX(3px)}.nav.active{background:linear-gradient(90deg,rgba(64,133,172,.36),rgba(64,133,172,.13));box-shadow:inset 0 0 0 1px rgba(170,216,240,.13)}
+.main{min-width:0}.topbar{backdrop-filter:blur(14px);background:rgba(255,255,255,.94);border-bottom:1px solid #dde9ef}
+.card{border:1px solid #e0e9ee;border-radius:19px;box-shadow:0 14px 34px rgba(14,48,73,.045);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.card:hover{box-shadow:0 17px 42px rgba(14,48,73,.088);border-color:#cadde8}
+.hero{box-shadow:0 18px 46px rgba(11,46,73,.12);border:1px solid rgba(211,237,247,.09)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 53%,rgba(255,255,255,.055) 70%,transparent 88%),radial-gradient(circle at 90% 25%,rgba(245,183,0,.07),transparent 34%);pointer-events:none}
+.hero-copy,.hero-graphic{position:relative;z-index:1}
+.section.active{animation:soluzReveal .3s ease both}
+@keyframes soluzReveal{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+button.primary,.primary{transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}
+button.primary:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:0 7px 22px rgba(236,182,15,.25)}
+button.secondary:hover{transform:translateY(-1px)}
+/* Portada de alto contraste */
+.intro-overlay{background:radial-gradient(circle at 75% 20%,rgba(28,137,167,.24),transparent 34%),radial-gradient(circle at 25% 85%,rgba(245,183,0,.13),transparent 40%),linear-gradient(140deg,#071b32 0%,#0c314f 51%,#174c6b 100%);isolation:isolate}
+.intro-overlay:before{width:660px;height:660px;border:1px solid rgba(245,183,0,.12);right:-230px;top:-260px;box-shadow:0 0 0 70px rgba(255,255,255,.025),0 0 0 148px rgba(255,255,255,.018)}
+.intro-overlay:after{width:520px;height:520px;bottom:-320px;left:-250px;box-shadow:0 0 0 60px rgba(245,183,0,.032),0 0 0 140px rgba(255,255,255,.015)}
+.intro-card{width:min(94vw,900px);padding:26px 22px 42px;text-align:center}
+.intro-card:before{content:"";position:absolute;z-index:-1;inset:-85px -60px;background-image:linear-gradient(rgba(171,215,232,.042) 1px,transparent 1px),linear-gradient(90deg,rgba(171,215,232,.042) 1px,transparent 1px);background-size:36px 36px;mask-image:radial-gradient(ellipse at center,#000,transparent 72%);pointer-events:none}
+.intro-edition{display:inline-block;border:1px solid rgba(182,216,231,.22);border-radius:99px;padding:8px 15px;margin:0 0 25px;color:#b8d6e5;letter-spacing:.19em;text-transform:uppercase;font-weight:750;font-size:10px;background:rgba(255,255,255,.045)}
+.intro-logo-wrap{position:relative;margin-bottom:25px}
+.intro-logo-wrap:after{content:"";position:absolute;z-index:-1;width:174px;height:174px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(245,183,0,.27);box-shadow:0 0 0 27px rgba(245,183,0,.028),0 0 65px rgba(245,183,0,.08)}
+.intro-logo-badge{width:126px;height:126px;border-radius:34px;background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.045));box-shadow:0 24px 60px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12);animation:soluzFloat 5s ease-in-out infinite}
+.intro-logo-badge svg{transform:scale(1.12)}
+@keyframes soluzFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.intro-sub{color:#f5b700;letter-spacing:.23em;margin-top:12px}
+.intro-brand{font-size:clamp(64px,11vw,104px);letter-spacing:-.08em;line-height:1.05;margin:7px 0 13px;color:#fff;text-shadow:0 6px 25px rgba(0,0,0,.1)}
+.intro-desc{font-size:clamp(14px,1.8vw,18px);color:#d8eaf3;line-height:1.7;max-width:630px;margin:0 auto 28px}
+.intro-actions{gap:14px;margin-bottom:32px}
+.intro-btn{border-radius:12px;padding:15px 24px;font-size:13px;transition:transform .18s,box-shadow .18s,background .18s}
+.intro-btn.primary{background:linear-gradient(135deg,#ffd03d,#f5b700);color:#072e49;box-shadow:0 12px 30px rgba(245,183,0,.23)}
+.intro-btn:hover{transform:translateY(-3px)}.intro-btn.primary:hover{box-shadow:0 18px 38px rgba(245,183,0,.32)}
+.intro-btn.secondary{background:rgba(255,255,255,.07);border:1px solid rgba(210,237,246,.25)}
+.intro-btn.secondary:hover{background:rgba(255,255,255,.14)}
+.intro-tip-box{max-width:660px;border-radius:14px;background:rgba(5,26,43,.24);border:1px solid rgba(180,214,231,.17);padding:16px 20px}
+.intro-tip-label{color:#ffcd3d;letter-spacing:.17em}
+.intro-tip{min-height:26px;font-size:13px;color:#dbeaf2}
+.intro-mini{color:#83a9c0;letter-spacing:.13em;font-size:10px;text-transform:uppercase;margin-top:25px}
+/* Mapa vectorial sin archivos externos */
+.division-map-panel{background:#0a2b45;border:1px solid #c8dae4;box-shadow:0 18px 35px rgba(13,42,60,.06);overflow:hidden}
+.division-map-banner{background:#edf5f9;color:#173b57;padding:13px 16px}.division-map-banner a{color:#1b668b}
+.regional-visual{position:relative;background:radial-gradient(circle at 55% 33%,rgba(37,115,151,.28),transparent 55%),linear-gradient(145deg,#071d34,#0c2c47);padding:14px 10px 12px}
+.regional-visual svg{display:block;width:100%;height:auto;max-height:550px;overflow:visible}
+.regional-map-meta{font-size:11px;letter-spacing:.085em;color:#acd0df;font-weight:800;padding:9px 13px 0}
+.regional-led{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f5b700;box-shadow:0 0 0 4px rgba(245,183,0,.12);margin-right:5px}
+.map-water{font-weight:800;font-size:11px;letter-spacing:2.6px;fill:#74a2b9;opacity:.7}
+.division-pin{cursor:pointer;outline:none;transition:opacity .15s}.pin-halo{fill:rgba(245,183,0,.08);stroke:rgba(245,183,0,.22);stroke-width:2;transition:all .18s}
+.pin-circle{fill:#e3f5fc;stroke:#0b3955;stroke-width:2.2;transition:fill .18s,stroke .18s}
+.pin-label{font-size:12px;fill:#0b3552;font-weight:900;pointer-events:none}
+.division-pin.is-active .pin-halo,.division-pin:hover .pin-halo{fill:rgba(245,183,0,.2);stroke:#f5b700;stroke-width:2.6}
+.division-pin.is-active .pin-circle,.division-pin:hover .pin-circle{fill:#f5b700;stroke:#fff}
+.division-pin:focus-visible .pin-halo{stroke:#fff;stroke-width:3}
+.regional-map-readout{display:flex;gap:12px;align-items:center;margin:2px 12px 5px;border-radius:13px;background:rgba(255,255,255,.075);padding:13px 16px;border:1px solid rgba(255,255,255,.12);color:#e8f7ff}
+.regional-active-bullet{width:11px;height:11px;flex:none;border-radius:50%;background:#f5b700;box-shadow:0 0 0 5px rgba(245,183,0,.13)}
+.regional-map-readout small{display:block;font-size:10px;letter-spacing:.15em;color:#9abed0}
+.regional-map-readout strong{display:block;font-size:17px;line-height:1.35}
+.regional-map-readout span:last-child{display:block;font-size:11px;color:#aecbdb}
+.division-map-panel>.note{color:#c1d5e1;margin:12px 18px 15px;line-height:1.6}
+.division-map-panel>.note a{color:#ffd466}
+.division-chip{transition:background .16s,transform .16s,border-color .16s}
+.division-chip:hover{transform:translateY(-1px)}
+/* Accesibilidad y pantallas menores */
+@media(max-width:760px){.sidebar{position:static;height:auto;box-shadow:none}.nav:hover{transform:none}.topbar{backdrop-filter:none}.intro-edition{font-size:9px;letter-spacing:.09em}.intro-card{padding:32px 15px}.intro-logo-badge{width:95px;height:95px;border-radius:25px}.intro-brand{font-size:64px}.intro-desc{font-size:14px}.regional-visual svg{max-height:none}.division-map-panel{margin-top:2px}}
+@media(max-width:430px){.intro-card{padding:22px 13px}.intro-edition{margin-bottom:18px}.intro-brand{font-size:59px}.intro-actions{gap:10px}.intro-btn{width:100%;padding:13px}.intro-tip{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="intro-overlay" id="introOverlay" aria-label="Portada de bienvenida de SOLUZ">
   <div class="intro-card">
-    <div class="intro-logo-wrap">
+    <span class="intro-edition">TEC DE MONTERREY · TE1020 · EDICIÓN 2026</span><div class="intro-logo-wrap">
       <div class="intro-logo-badge">
         <svg width="76" height="76" viewBox="0 0 82 82" aria-hidden="true">
           <circle cx="41" cy="21" r="11" fill="#F5B700"/>
@@ -264,10 +334,7 @@
 
     <div class="intro-sub">SOLUZ · A01744540</div>
     <h1 class="intro-brand">SOLUZ</h1>
-    <p class="intro-desc">
-      Atlas Eléctrico de México y laboratorio interactivo de energía solar.
-      Explora el sistema eléctrico mediante simuladores, recursos visuales y una experiencia académica con identidad propia.
-    </p>
+    <p class="intro-desc">La energía del futuro comienza con una idea.<br>Explora, experimenta y transforma tu manera de entender México.</p>
 
     <div class="intro-actions">
       <button class="intro-btn primary" id="enterSoluz">Entrar al atlas</button>
@@ -282,7 +349,7 @@
     </div>
 
     <div class="intro-mini">
-      Portada de bienvenida · Versión 2
+      DISEÑADO POR SOLUZ · DAVID ALONSO BATIZ SANCHEZ
     </div>
   </div>
 </div>
@@ -292,7 +359,7 @@
 <div class="sidetitle">Navegación</div><nav class="side-nav" aria-label="Módulos"><button class="nav active" data-view="inicio">⌂ &nbsp; Vista general</button><button class="nav" data-view="recursos">☀ &nbsp; 0. Recursos energéticos</button><button class="nav" data-view="generacion">⚡ &nbsp; 1. Generación</button><button class="nav" data-view="transmision">⌁ &nbsp; 2. Transmisión</button><button class="nav" data-view="distribucion">▦ &nbsp; 3. Distribución</button><button class="nav" data-view="datos">✦ &nbsp; 4. ¿Sabías que?</button><button class="nav" data-view="solar">☀ &nbsp; Laboratorio solar · V2</button><button class="nav" data-view="aula">🏫 &nbsp; Proyecto solar de aula · Final</button><button class="nav" data-view="cotizador">＄ &nbsp; Cotizador solar · México</button></nav>
 <div class="sidebar-foot">TE1020 · Análisis de Circuitos Eléctricos<br>Proyecto académico · Datos oficiales identificados</div>
 </aside>
-<main class="main"><div class="topbar"><div class="crumb" id="crumb">Vista general / Atlas Eléctrico</div><div class="top-meta"><span class="tiny-dot"></span>Versión académica · Noviembre 2026</div></div><div class="page">
+<main class="main"><div class="topbar"><div class="crumb" id="crumb">Vista general / Atlas Eléctrico</div><div class="top-meta"><span class="tiny-dot"></span>Proyecto académico · Diciembre 2026</div></div><div class="page">
 <section id="inicio" class="section active">
 <div class="hero"><div class="hero-copy"><span class="eyebrow">SOLUZ / Atlas interactivo</span><h1>La energía de México,<br><span style="color:var(--gold)">de principio a fin.</span></h1><p>Descubre los recursos, la generación, la transmisión y la distribución de la electricidad mediante visualizaciones, actividades y simuladores.</p></div><div class="hero-graphic" aria-hidden="true"><div class="sun"></div><div class="panel"></div></div></div>
 <div class="page-title"><div><h2>Panorama eléctrico</h2><p>Indicadores seleccionados de documentos oficiales. Cada tarjeta precisa su alcance.</p></div><span class="pill gold">Datos 2024 y proyecciones 2023–2026</span></div>
