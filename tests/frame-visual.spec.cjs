@@ -104,7 +104,7 @@ test('Aula y PDF: inventario editable, presupuesto y vista de impresión', async
   await expect(page.locator('#aulaRuntimeWarning')).toBeHidden();
   await expect(page.locator('#aulaRows tr')).toHaveCount(6);
   await expect(page.locator('#aulaPeak')).toContainText('2,731');
-  await expect(page.locator('#aulaCostTotal')).toContainText('92,386');
+  await expect(page.locator('#aulaCostTotal')).toContainText('92,472');
   await page.locator('#aulaAdd').click();
   await expect(page.locator('#aulaRows tr')).toHaveCount(7);
   await page.locator('#aulaReset').click();
@@ -180,4 +180,49 @@ test('Fondo solar en bucle: video ligero, reproducción condicional y fallback',
   await page.goto('/');
   await expect(page.locator('#introOverlay')).toBeVisible();
   expect(await page.locator('#frameSolarLoop').evaluate(el=>el.hasAttribute('src'))).toBe(false);
+});
+
+
+test('Entrega TE1020: verificar fórmulas independientemente y coherencia del PDF', async ({page}) => {
+  await enter(page);
+  await page.locator('.nav[data-view="aula"]').click();
+  const number=async id=>Number((await page.locator('#'+id).innerText()).replace(/[^0-9.,-]/g,'').replace(/,/g,''));
+  const loads=[
+    [12,18,7],[2,75,6],[1,250,4],[10,60,5],[1,1500,6],[1,15,8]
+  ];
+  const peak=loads.reduce((s,[q,w])=>s+q*w,0);
+  const daily=loads.reduce((s,[q,w,hr])=>s+q*w*hr/1000,0);
+  const pvPower=9*550,pvDaily=pvPower/1000*5.5*.8;
+  const vmp=3*42.2,imp=3*13.04;
+  const coldVoc=3*49.8*(1-.00275*(0-25));
+  const budget=9*1740+15519.52+2*21146.32+14500+4500;
+  expect(peak).toBe(2731);
+  expect(daily).toBeCloseTo(15.532,3);
+  expect(await number('aulaPeak')).toBe(peak);
+  expect(await number('aulaDaily')).toBeCloseTo(daily,2);
+  expect(await number('aulaPvKw')).toBeCloseTo(pvPower/1000,2);
+  expect(await number('aulaVmp')).toBeCloseTo(vmp,1);
+  expect(await number('aulaImp')).toBeCloseTo(imp,2);
+  expect(await number('aulaVocCold')).toBeCloseTo(coldVoc,1);
+  expect(await number('aulaProduction')).toBeCloseTo(pvDaily,2);
+  expect(await number('aulaCostTotal')).toBeCloseTo(budget,2);
+  await expect(page.locator('#aulaVerdict')).toContainText('SIN CONTRADICCIONES NUMÉRICAS');
+  await expect(page.locator('#aulaVerdict')).toContainText('verificaciones abiertas');
+  await expect(page.locator('#aula')).toContainText('Matriz de trazabilidad técnico-comercial');
+
+  await page.locator('#aulaEnergyPrice').fill('3');
+  const revisedMonthly=Math.min(daily,pvDaily)*30*3;
+  expect(await number('aulaSavings')).toBeCloseTo(revisedMonthly,2);
+  await page.locator('#aulaShowReport').click();
+  await expect(page.locator('#aulaReport')).toContainText('A01744540');
+  await expect(page.locator('#aulaReport')).toContainText('Dictamen académico de compatibilidad');
+  await expect(page.locator('#aulaReport')).toContainText('04/12/2026');
+  await expect(page.locator('#aulaReport')).toContainText('1,397.88');
+
+  // Invalid configuration must immediately trigger a visible warning.
+  await page.locator('#aulaSeries').fill('6');
+  await expect(page.locator('#aulaVerdict')).toContainText('NO APTO');
+  await expect(page.locator('#aulaReport')).toContainText('NO APTO');
+  await page.locator('#aulaSeries').fill('3');
+  await expect(page.locator('#aulaVerdict')).toContainText('SIN CONTRADICCIONES NUMÉRICAS');
 });
