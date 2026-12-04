@@ -1032,4 +1032,95 @@ window.addEventListener('hashchange',()=>{let s=location.hash.slice(1);if(valid.
 let initial=location.hash.slice(1);if(valid.includes(initial))route(initial,false);else start();
 window.SOLUZ_NAV={route,showCover};
 })();</script>
+<script>
+/* SOLUZ-MOTION-ENGINE-2026 — visual enhancement only, no calculator state changes */
+(function(){
+  'use strict';
+  const root=document.documentElement;
+  const landing=document.getElementById('introOverlay');
+  const artwork=landing?landing.querySelector('.landing-art-inner'):null;
+  const topbar=document.querySelector('.topbar');
+  const main=document.querySelector('.page');
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;
+  const enableMotion=!reduced;
+
+  // Track page progress as a quiet reading aid.
+  let frame=null;
+  function updateProgress(){
+    frame=null;
+    const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+    const percent=Math.min(100,Math.max(0,100*window.scrollY/max));
+    if(topbar)topbar.style.setProperty('--progress',percent.toFixed(2)+'%');
+  }
+  function requestProgress(){
+    if(frame!==null)return;
+    frame=window.requestAnimationFrame?window.requestAnimationFrame(updateProgress):null;
+    if(frame===null)updateProgress();
+  }
+  window.addEventListener('scroll',requestProgress,{passive:true});
+  window.addEventListener('resize',requestProgress,{passive:true});
+  updateProgress();
+
+  // Focusable, clickable buttons keep ordinary native interaction.
+  // Decorative light and layered artwork respond to desktop pointers only.
+  if(enableMotion&&!coarse&&landing){
+    let pointerFrame=null,last={x:0,y:0},bounds;
+    function paintPointer(){
+      pointerFrame=null;
+      bounds=landing.getBoundingClientRect();
+      const x=(last.x-bounds.left)/Math.max(bounds.width,1);
+      const y=(last.y-bounds.top)/Math.max(bounds.height,1);
+      landing.style.setProperty('--look-x',Math.max(0,Math.min(100,x*100)).toFixed(1)+'%');
+      landing.style.setProperty('--look-y',Math.max(0,Math.min(100,y*100)).toFixed(1)+'%');
+      if(artwork){
+        artwork.style.setProperty('--art-shift-x',((x-.5)*18).toFixed(1)+'px');
+        artwork.style.setProperty('--art-shift-y',((y-.5)*14).toFixed(1)+'px');
+      }
+    }
+    landing.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch')return;
+      last.x=e.clientX;last.y=e.clientY;
+      if(pointerFrame!==null)return;
+      if(window.requestAnimationFrame)pointerFrame=window.requestAnimationFrame(paintPointer);
+      else paintPointer();
+    },{passive:true});
+    landing.addEventListener('pointerleave',()=>{
+      landing.style.setProperty('--look-x','50%');
+      landing.style.setProperty('--look-y','35%');
+      if(artwork){artwork.style.setProperty('--art-shift-x','0px');artwork.style.setProperty('--art-shift-y','0px')}
+    });
+  }
+
+  // Staggered entrance for visible cards; does not remove or modify any content.
+  if(enableMotion&&'IntersectionObserver' in window&&main){
+    const items=main.querySelectorAll('.section .card, .section .page-title, .section .solar-callout, .section .hero');
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },{root:null,rootMargin:'0px 0px -24px 0px',threshold:0.04});
+    items.forEach((el,i)=>{
+      el.classList.add('reveal-on-scroll');
+      el.style.setProperty('--reveal-delay',((i%4)*55)+'ms');
+      observer.observe(el);
+    });
+    document.body.classList.add('fx-enabled');
+  }
+
+  if(enableMotion&&!coarse&&main){
+    main.addEventListener('pointermove',e=>{
+      if(!e.target||!e.target.closest)return;
+      const card=e.target.closest('.card');
+      if(!card)return;
+      const b=card.getBoundingClientRect();
+      card.style.setProperty('--shine-x',((e.clientX-b.left)/Math.max(b.width,1)*100).toFixed(1)+'%');
+      card.style.setProperty('--shine-y',((e.clientY-b.top)/Math.max(b.height,1)*100).toFixed(1)+'%');
+    },{passive:true});
+  }
+})();
+</script>
 </body></html>
