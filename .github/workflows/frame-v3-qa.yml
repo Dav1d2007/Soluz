@@ -31,7 +31,7 @@ jobs:
         with:
           name: soluz-frame-v3-capturas-y-pdf
           path: |
-            test-results/
-            playwright-report/
+            tests/test-results/
+            tests/playwright-report/
           retention-days: 7
           if-no-files-found: warn
