@@ -33,7 +33,7 @@ jobs:
           python scripts/render-frame-video.py
       - name: Comprobar video codificado, duración y tamaño
         run: |
-          python -c "import imageio_ffmpeg,subprocess;subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),\u0027-i\u0027,\u0027assets/soluz-solar-loop.mp4\u0027],capture_output=True,check=False)"
+          python -c "from pathlib import Path; assert b'ftyp' in Path('assets/soluz-solar-loop.mp4').read_bytes()[:64]"
           test "$(stat -c%s assets/soluz-solar-loop.mp4)" -lt 5000000
           test "$(stat -c%s assets/soluz-solar-poster.webp)" -lt 300000
       - name: Guardar el video solo en la rama de rediseño
