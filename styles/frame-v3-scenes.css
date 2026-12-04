@@ -1,0 +1,223 @@
+/* SOLUZ / FRAME Edition · Sprint 2 / cinematic scenes
+   This file styles only decorative layers and visual presentation.
+   No hidden content, altered data, pricing, controls or print rules.
+*/
+@media screen {
+  :root {
+    --frame-gold-rgb:245,183,0;
+    --frame-blue-rgb:66,150,185;
+    --frame-scene-progress:0;
+    --frame-scene-alpha:.65;
+  }
+  /* Distinct, cinematic energy atmosphere per module. */
+  .section .hero {
+    overflow:hidden;
+    transform:translateZ(0);
+    contain:paint;
+  }
+  .section .hero .frame-scene {
+    position:absolute;inset:0;z-index:0;
+    overflow:hidden;pointer-events:none;
+    border-radius:inherit;
+    opacity:.86;
+    mask-image:linear-gradient(90deg,transparent 19%,#000 68%);
+    -webkit-mask-image:linear-gradient(90deg,transparent 19%,#000 68%);
+  }
+  .section .hero .frame-scene::before {
+    content:"";position:absolute;width:460px;height:460px;
+    right:-120px;top:-155px;border-radius:50%;
+    border:1px solid rgba(226,245,250,.11);
+    box-shadow:0 0 0 68px rgba(179,229,245,.022),
+               0 0 0 132px rgba(215,242,252,.012);
+    transform:translate3d(0,calc(var(--frame-scene-progress,0) * 22px),0);
+    animation:frameSceneOrbitBreath 8s ease-in-out infinite alternate;
+  }
+  .frame-scene svg {width:100%;height:100%;display:block;overflow:hidden}
+  .frame-scene .frame-path {
+    fill:none;stroke:rgba(147,212,236,.26);
+    stroke-width:1.35;stroke-linecap:round;
+    stroke-dasharray:4 10;
+    animation:frameSceneFlow 22s linear infinite;
+  }
+  .frame-scene .frame-path--gold {
+    stroke:rgba(245,192,52,.39);stroke-width:1.6;stroke-dasharray:3 13;
+    animation-duration:15s;animation-direction:reverse;
+  }
+  .frame-scene .frame-path--secondary {
+    stroke:rgba(145,217,242,.13);stroke-width:1;stroke-dasharray:2 16;
+    animation-duration:35s;
+  }
+  .frame-scene .frame-star {
+    fill:#ffde84;filter:drop-shadow(0 0 9px rgba(245,183,0,.7));
+    transform-origin:center;
+    animation:frameSceneStar 5.4s ease-in-out infinite;
+  }
+  .frame-scene .frame-star--two {fill:#a7e9f6;animation-delay:-2s}
+  .frame-scene .frame-star--three {animation-delay:-3.3s}
+  .frame-scene .frame-energy-disc {
+    fill:rgba(245,183,0,.07);
+    stroke:rgba(245,183,0,.23);
+    stroke-width:1;
+    animation:frameSceneDisc 10s ease-in-out infinite alternate;
+    transform-origin:72% 46%;
+  }
+  .frame-scene .frame-energy-disc--outer {
+    stroke:rgba(153,217,242,.11);
+    animation-duration:15s;
+    animation-direction:alternate-reverse;
+  }
+  /* Animations only run on the visible chapter. */
+  .section:not(.active) .frame-scene * {animation-play-state:paused!important}
+  .section.active .frame-scene * {animation-play-state:running}
+  .section .hero .frame-scene{
+    transform:translate3d(0,calc(var(--frame-scene-progress,0) * 10px),0);
+    transition:transform .12s linear;
+  }
+  .section .hero .hero-copy,
+  .section .hero .hero-graphic {z-index:2;position:relative}
+  .section .hero h1{position:relative}
+  .section .hero h1::after{
+    content:"";display:block;width:46px;height:3px;
+    background:linear-gradient(90deg,#ffd15e,transparent);
+    margin-top:18px;border-radius:99px;opacity:.77;
+    transform-origin:left center;
+    animation:frameTitleLine 1.5s cubic-bezier(.16,1,.3,1) both;
+  }
+  .section .hero .eyebrow::before {
+    content:"";display:inline-block;width:18px;height:1px;
+    background:rgba(252,213,113,.7);vertical-align:middle;
+    margin-right:9px;
+  }
+  .section .hero .hero-graphic{transition:transform .85s cubic-bezier(.16,1,.3,1)}
+  .section .hero:hover .hero-graphic{
+    transform:translate3d(0,-7px,0) rotate(-2deg);
+  }
+  /* Scroll reveal enhancement, no JavaScript dependency. */
+  .section .page-title h2{position:relative;isolation:isolate}
+  .section .page-title::after{
+    content:"";height:1px;flex:1;min-width:22px;
+    max-width:120px;align-self:center;margin-left:auto;
+    background:linear-gradient(90deg,rgba(245,183,0,.35),transparent);
+  }
+  .section .page-title .pill{flex-shrink:0}
+  .section .stat{
+    overflow:hidden;
+  }
+  .section .stat::before {
+    content:"";position:absolute;inset:0 0 auto 0;height:3px;
+    background:linear-gradient(90deg,transparent,#f5b700 35%,#aedfeb 67%,transparent);
+    opacity:.0;transform:translateX(-100%);
+    transition:transform .85s cubic-bezier(.16,1,.3,1),opacity .3s;
+    pointer-events:none;
+  }
+  .section .stat:hover::before{
+    opacity:.78;transform:translateX(0);
+  }
+  .section .card .section-head{position:relative}
+  .section .card .section-head h3 {line-height:1.35}
+  .section .card button,
+  .section .card input,
+  .section .card select {position:relative;z-index:1}
+  .section .bar-row .bar-track {
+    border:1px solid rgba(201,223,235,.5);
+    box-shadow:inset 0 1px 3px rgba(9,40,63,.035);
+  }
+  .section .bar-row .bar-fill {
+    background-image:linear-gradient(100deg,#13405e,#28799a 65%,#5db1ca);
+    background-size:210% auto;
+  }
+  /* Solar tool gets light, elegant visual framing — no changes to measurements. */
+  #solar .solar-scene {
+    isolation:isolate;
+    overflow:hidden;
+    box-shadow:inset 0 0 0 1px rgba(192,233,247,.12);
+  }
+  #solar .solar-scene::before {
+    content:"";position:absolute;inset:-35%;
+    background:radial-gradient(circle at 58% 22%,rgba(245,183,0,.12),transparent 46%);
+    pointer-events:none;z-index:0;
+    animation:frameLabGlow 11s ease-in-out infinite alternate;
+  }
+  #solar .solar-scene > *{position:relative;z-index:1}
+  #solar .solar-meter .result {
+    background:linear-gradient(135deg,#fdfefe,#f4f9fb);
+    border:1px solid #e0ecf1;
+  }
+  #solar .solar-photo,#solar .solar-step {
+    border-radius:16px;
+    transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .35s;
+  }
+  #solar .solar-step:hover{transform:translateY(-3px)}
+  /* Technical proposal and quote retain their utility-first appearance. */
+  #aula .hero,#cotizador .hero{
+    background-image:linear-gradient(110deg,rgba(6,27,45,.97),rgba(11,54,79,.9) 58%,rgba(23,89,109,.78)),
+                     url("../assets/soluz-atmosphere.svg");
+  }
+  #aula .card,#cotizador .card{box-shadow:0 11px 36px rgba(18,54,78,.045)}
+  #aula .card:hover,#cotizador .card:hover {box-shadow:0 17px 42px rgba(18,54,78,.07)}
+  #aula .study-toolbar,#cotizador .quote-form{position:relative}
+  /* Accent for the old marketing callout, not its copy. */
+  .section .solar-callout{position:relative;isolation:isolate;overflow:hidden}
+  .section .solar-callout::before{
+    content:"";position:absolute;pointer-events:none;inset:0;
+    background:linear-gradient(106deg,transparent 12%,rgba(255,255,255,.07) 46%,transparent 66%);
+    transform:translateX(-115%);
+    animation:frameCalloutSheen 12s ease-in-out infinite;
+    z-index:0;
+  }
+  .section .solar-callout > *{position:relative;z-index:1}
+  /* High-quality attention management: fades are used only for decorative art.
+     Simulator values, instructions and buttons never fade out. */
+  @keyframes frameSceneFlow {to{stroke-dashoffset:-200}}
+  @keyframes frameSceneStar {
+    0%,100%{opacity:.22;transform:scale(.85)}
+    48%{opacity:.95;transform:scale(1.25)}
+  }
+  @keyframes frameSceneDisc {
+    from{opacity:.32;transform:scale(.96)}
+    to{opacity:.7;transform:scale(1.05)}
+  }
+  @keyframes frameSceneOrbitBreath {
+    from{opacity:.22;transform:scale(.98)}
+    to{opacity:.7;transform:scale(1.035)}
+  }
+  @keyframes frameTitleLine {
+    from{opacity:0;transform:scaleX(.12)}
+    to{opacity:.77;transform:scaleX(1)}
+  }
+  @keyframes frameLabGlow {
+    from{transform:translate3d(-5px,7px,0);opacity:.55}
+    to{transform:translate3d(17px,-16px,0);opacity:1}
+  }
+  @keyframes frameCalloutSheen {
+    0%,58%,100%{transform:translateX(-115%)}
+    78%{transform:translateX(115%)}
+  }
+}
+
+@media screen and (max-width:790px){
+  .section .hero .frame-scene{
+    opacity:.44;
+    mask-image:linear-gradient(90deg,transparent 1%,#000 80%);
+    -webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 80%);
+  }
+  .section .hero .hero-graphic{transition:none}
+  .section .hero:hover .hero-graphic{transform:none}
+  .section .page-title::after{display:none}
+  .section .solar-callout::before{display:none}
+  #solar .solar-step:hover{transform:none}
+}
+
+@media screen and (prefers-reduced-motion:reduce){
+  .section .hero .frame-scene,
+  .section .hero .frame-scene *,
+  .section .hero h1::after,
+  #solar .solar-scene::before,
+  .section .solar-callout::before {
+    animation:none!important;transition:none!important;
+  }
+  .section .hero .frame-scene {transform:none!important}
+  .section .stat:hover::before {transform:none;opacity:0}
+}
+
+/* Intentionally no @media print styles; all report output is unchanged. */
