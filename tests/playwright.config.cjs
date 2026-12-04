@@ -10,6 +10,7 @@ module.exports=defineConfig({
   use:{
     ...devices['Desktop Chrome'],
     headless:true,
+    launchOptions:{channel:'chrome'},
     baseURL:'http://127.0.0.1:8765',
     actionTimeout:10000,
     screenshot:'only-on-failure',
