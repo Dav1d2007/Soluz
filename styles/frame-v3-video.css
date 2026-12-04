@@ -1,0 +1,55 @@
+/* SOLUZ / FRAME Edition · Sprint 4 · background film
+   Original local MP4 / WebP — no embeds, trackers or external playback service.
+   Decorations remain behind interactive text, navigation and form controls.
+*/
+@media screen {
+  #introOverlay .frame-video-stage{
+    position:absolute;inset:0;z-index:1;
+    overflow:hidden;pointer-events:none;
+    background:#071d31 url("../assets/soluz-solar-poster.webp") center 47%/cover no-repeat;
+    opacity:.72;
+    -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.65),#000 45%,#000);
+    mask-image:linear-gradient(90deg,rgba(0,0,0,.65),#000 45%,#000);
+  }
+  #introOverlay .frame-video-loop{
+    position:absolute;inset:0;
+    display:block;
+    width:100%;height:100%;
+    object-fit:cover;
+    object-position:59% 47%;
+    transform:scale(1.025);
+    filter:contrast(1.06) saturate(1.04) brightness(.91);
+    pointer-events:none;
+  }
+  #introOverlay .frame-video-stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(90deg,rgba(4,19,35,.88) 0%,rgba(4,19,35,.69) 28%,rgba(4,19,35,.16) 66%,rgba(4,19,35,.48) 100%),
+      linear-gradient(180deg,rgba(3,14,29,.5) 0%,transparent 29%,rgba(3,15,29,.12) 72%,rgba(3,16,31,.7) 100%);
+  }
+  /* Gentle blue film grain and edge separation, not a solid overlay. */
+  #introOverlay .landing-layer-grid{
+    z-index:1;
+    opacity:.32;
+  }
+  #introOverlay .landing-topline,
+  #introOverlay .landing-bottomline{z-index:4}
+  #introOverlay .landing-stage{z-index:3}
+  #introOverlay .landing-art{filter:drop-shadow(0 16px 42px rgba(0,0,0,.24))}
+  #introOverlay .landing-copy{z-index:3}
+  #introOverlay .landing-topline,
+  #introOverlay .landing-bottomline{
+    background:linear-gradient(90deg,rgba(3,17,31,.49),rgba(4,23,39,.13));
+  }
+  #introOverlay .landing-bottomline{backdrop-filter:blur(5px)}
+  #introOverlay .intro-btn.primary{box-shadow:0 17px 44px rgba(228,157,2,.22)}
+}
+@media screen and (max-width:790px){
+  #introOverlay .frame-video-stage{display:none!important}
+  #introOverlay .landing-layer-grid{opacity:.5}
+}
+@media screen and (prefers-reduced-motion:reduce){
+  #introOverlay .frame-video-loop{display:none!important}
+  #introOverlay .frame-video-stage{background-image:url("../assets/soluz-solar-poster.webp")}
+}
+/* No print rules: the two-page educational PDF keeps its original styling. */
