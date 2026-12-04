@@ -675,6 +675,113 @@ updateSolar();
  ['quoteKit','quoteInstall','quoteInstallPrice','quoteManage','quoteManagePrice','quoteExtraPrice','quotePanelKW','quoteSunHours','quotePR','quoteTariff'].forEach(id=>$q(id).addEventListener('input',update));
  update();
 })();
+
+/* SOLUZ: proyecto escolar demostrativo, generación técnica y reporte del navegador. */
+(function(){
+'use strict';
+const get=id=>document.getElementById(id);if(!get('aulaRows'))return;
+const SAMPLE=[
+ {name:'Luminaria LED',qty:12,w:18,h:7},
+ {name:'Ventilador',qty:2,w:75,h:6},
+ {name:'Proyector',qty:1,w:250,h:4},
+ {name:'Computadora portátil',qty:10,w:60,h:5},
+ {name:'Aire acondicionado (consumo medio estimado)',qty:1,w:1500,h:6},
+ {name:'Router / red',qty:1,w:15,h:8}
+];
+const escape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2,minimumFractionDigits:2}).format(n);
+const n=(id,min,max)=>{const v=Number(get(id).value);return Number.isFinite(v)?Math.max(min,Math.min(max,v)):min};
+const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+let loads=SAMPLE.map(x=>({...x}));let state=null;let setupDone=false;
+function renderRows(){
+get('aulaRows').innerHTML=loads.map((item,i)=>'<tr data-row="'+i+'"><td><input data-key="name" aria-label="Equipo '+(i+1)+'" maxlength="90" value="'+escape(item.name)+'"></td><td><input data-key="qty" type="number" min="0" max="10000" step="1" value="'+item.qty+'"></td><td><input data-key="w" type="number" min="0" max="200000" step="1" value="'+item.w+'"></td><td><input data-key="h" type="number" min="0" max="24" step=".5" value="'+item.h+'"></td><td class="aula-energy">'+fmt(item.qty*item.w*item.h/1000,3)+'</td><td><button class="study-remove" type="button" data-delete="'+i+'" aria-label="Eliminar '+escape(item.name)+'">Eliminar</button></td></tr>').join('');
+}
+function readLoads(){
+return loads.map(x=>({name:String(x.name).slice(0,90),qty:Math.max(0,Math.round(Number(x.qty)||0)),w:Math.max(0,Number(x.w)||0),h:Math.max(0,Math.min(24,Number(x.h)||0))}));
+}
+const panel={name:'Risen RSM144-9-550M',wp:550,vmp:42.2,imp:13.04,voc:49.8,isc:13.94,source:'https://globaloffice.mx/app/detalle/producto/nac-ecotecnologias/panel-solar-risen-550w-monocristalino/rsm144-9-550m'};
+function calc(){
+const entries=readLoads(),peak=entries.reduce((sum,x)=>sum+x.qty*x.w,0),daily=entries.reduce((sum,x)=>sum+x.qty*x.w*x.h/1000,0);
+const hsp=n('aulaHsp',.5,10),pr=n('aulaPR',10,100)/100;
+const series=Math.round(n('aulaSeries',1,50)),parallel=Math.round(n('aulaParallel',1,50));
+const panels=series*parallel,pv=panels*panel.wp,pvDay=pv/1000*hsp*pr;
+const required=Math.ceil(daily/(panel.wp/1000*hsp*pr));
+const vmp=series*panel.vmp,imp=parallel*panel.imp,voc=series*panel.voc,isc=parallel*panel.isc;
+const inverterPower=n('aulaInverterPower',100,1e5),mpptMin=n('aulaMpptMin',1,1e5),mpptMax=n('aulaMpptMax',1,1e5),pvMax=n('aulaMaxPv',100,1e5);
+const backupW=n('aulaBackupW',1,1e5),backupHours=n('aulaBackupHours',.5,200),dod=n('aulaDod',10,100)/100,batEff=n('aulaBatteryEff',30,100)/100;
+const batteries=Math.round(n('aulaBatteryQty',0,100)),requiredBatteries=Math.ceil(backupW*backupHours/(4800*dod*batEff)),autonomy=batteries*4800*dod*batEff/backupW,storage=batteries*4.8;
+const panelPrice=n('aulaPanelPrice',0,1e9),inverterPrice=n('aulaInverterPrice',0,1e9),batteryPrice=n('aulaBatteryPrice',0,1e9),laborPrice=n('aulaLaborPrice',0,1e9),papersPrice=n('aulaPapersPrice',0,1e9),tariff=n('aulaEnergyPrice',0,1e5);
+const costs=[{title:panel.name+' · '+panels+' × 550 W',qty:panels,unit:panelPrice,amount:panels*panelPrice,kind:'Precio comercial editable'},
+ {title:'Inversor MUST PV335048TLV 5 kW',qty:1,unit:inverterPrice,amount:inverterPrice,kind:'Precio comercial editable'},
+ {title:'Batería Ritar RLB10048MAX · '+batteries+' unidades',qty:batteries,unit:batteryPrice,amount:batteries*batteryPrice,kind:'Precio comercial editable'},
+ {title:'Cableado, protecciones y mano de obra',qty:1,unit:laborPrice,amount:laborPrice,kind:'Presupuesto supuesto editable'},
+ {title:'Gestión y adecuaciones',qty:1,unit:papersPrice,amount:papersPrice,kind:'Presupuesto supuesto editable'}];
+const investment=costs.reduce((s,x)=>s+x.amount,0),offset=Math.min(daily,pvDay)*30,valuation=offset*tariff,payback=valuation>0?investment/(valuation*12):NaN;
+const checks=[
+ {state:peak<=inverterPower?'ok':'bad',text:'Demanda conectada '+fmt(peak,0)+' W '+(peak<=inverterPower?'≤':'excede')+' potencia nominal del inversor '+fmt(inverterPower,0)+' W. Nota: simultaneidad y picos de arranque no incluidos.'},
+ {state:mpptMax>mpptMin&&vmp>=mpptMin&&vmp<=mpptMax?'ok':'bad',text:'Vmp arreglo '+fmt(vmp,1)+' V frente al rango MPPT configurado '+fmt(mpptMin,0)+'–'+fmt(mpptMax,0)+' V.'},
+ {state:pv<=pvMax?'ok':'bad',text:'Potencia FV '+fmt(pv,0)+' W frente al máximo FV configurado '+fmt(pvMax,0)+' W.'},
+ {state:panels>=required?'ok':'warn',text:'El arreglo tiene '+panels+' módulos; el cálculo energético demanda al menos '+required+' módulos con estas HSP y este rendimiento.'},
+ {state:'warn',text:'Voc arreglo '+fmt(voc,1)+' V y Isc '+fmt(isc,2)+' A. Deben verificarse con los límites absolutos de entrada, corriente por MPPT, temperatura mínima local y protección; esos límites no están confirmados aquí.'},
+ {state:'warn',text:'Batería nominal de 48 V compatible en tensión nominal; la comunicación BMS y límites de corriente del equipo requieren validación del fabricante.'},
+ {state:'warn',text:'Este inversor/cargador se está usando como ejemplo de sistema aislado/respaldo: no se garantiza conexión legal a la red CFE.'}
+];
+return {entries,peak,daily,month:daily*30,hsp,pr,series,parallel,panels,pv,pvDay,required,vmp,imp,voc,isc,inverterPower,mpptMin,mpptMax,pvMax,backupW,backupHours,dod,batEff,batteries,requiredBatteries,autonomy,storage,tariff,costs,investment,offset,valuation,payback,checks};
+}
+function boxes(s){
+get('aulaPeak').textContent=fmt(s.peak,0)+' W';get('aulaDaily').textContent=fmt(s.daily,2);get('aulaMonth').textContent=fmt(s.month,1);
+get('aulaRequired').textContent=String(s.required);get('aulaInstalled').textContent=String(s.panels);get('aulaPvKw').textContent=fmt(s.pv/1000,2);
+get('aulaVmp').textContent=fmt(s.vmp,1)+' V';get('aulaImp').textContent=fmt(s.imp,2)+' A';get('aulaVoc').textContent=fmt(s.voc,1)+' V';get('aulaIsc').textContent=fmt(s.isc,2)+' A';
+get('aulaProduction').textContent=fmt(s.pvDay,2)+' kWh';get('aulaCoverage').textContent=s.daily>0?fmt(Math.min(100,100*s.pvDay/s.daily),1)+' %':'—';
+get('aulaBatteryRequired').textContent=s.requiredBatteries;get('aulaBatteryKwh').textContent=fmt(s.storage,1)+' kWh';get('aulaAutonomy').textContent=fmt(s.autonomy,1)+' h';
+get('aulaChecks').innerHTML=s.checks.map(x=>'<div class="study-check '+x.state+'">'+(x.state==='ok'?'✓':x.state==='bad'?'✕':'⚠')+' '+escape(x.text)+'</div>').join('');
+get('aulaArrayGraph').innerHTML=Array.from({length:Math.min(s.parallel,12)},(_,i)=>'<div class="study-chain"><span class="study-chainlabel">Cadena '+(i+1)+'</span>'+Array.from({length:Math.min(s.series,12)},()=>'<span class="study-module">550 W</span>').join(' <span aria-hidden="true">—</span> ')+'</div>').join('')+(s.parallel>12||s.series>12?'<p class="note">Vista esquemática limitada a 12 × 12; los cálculos consideran todos los paneles.</p>':'');
+get('aulaBatteryDiagram').innerHTML='<span class="study-chainlabel">Banco nominal 48 V:</span>'+Array.from({length:Math.min(s.batteries,12)},()=>'<span class="study-module">48 V · 4.8 kWh</span>').join(' ∥ ')+(s.batteries>12?' … (resto no mostrado)':'')+'<span class="study-chainlabel">'+s.batteries+' paralelo × 1 serie</span>';
+get('aulaBudgetRows').innerHTML=s.costs.map(x=>'<div class="quote-row"><div><b>'+escape(x.title)+'</b><small>'+escape(x.kind)+' · unitario '+money(x.unit)+'</small></div><strong>'+money(x.amount)+'</strong></div>').join('');
+get('aulaCostTotal').textContent=money(s.investment);get('aulaOffset').textContent=fmt(s.offset,1);get('aulaSavings').textContent=money(s.valuation);
+get('aulaPayback').textContent=Number.isFinite(s.payback)?fmt(s.payback,1)+' años':'No calculable';
+const max=Math.max(s.month,s.pvDay*30,1);get('aulaEnergyBars').innerHTML=[['Consumo del aula',s.month],['Generación FV estimada',s.pvDay*30]].map((x,i)=>'<div><small>'+x[0]+': '+fmt(x[1],1)+' kWh/mes</small><div class="study-bartrack"><div class="study-barfill" style="width:'+fmt(100*x[1]/max,2).replace(',','.')+'%;background:'+(i?'#f5b700':'#123b5d')+'"></div></div></div>').join('');
+}
+function report(s){
+const project=escape(get('aulaName').value.trim()||'Aula escolar demostrativa');
+const diagram='<svg viewBox="0 0 650 110" role="img" aria-label="Comparación energía"><text x="10" y="15" font-size="12" fill="#123b5d">Consumo '+fmt(s.month,1)+' kWh/mes</text><rect x="10" y="24" width="'+(550*s.month/Math.max(s.month,s.pvDay*30,1)).toFixed(1)+'" height="21" rx="3" fill="#123b5d"/><text x="10" y="70" font-size="12" fill="#123b5d">Generación FV '+fmt(s.pvDay*30,1)+' kWh/mes</text><rect x="10" y="79" width="'+(550*s.pvDay*30/Math.max(s.month,s.pvDay*30,1)).toFixed(1)+'" height="21" rx="3" fill="#f5b700"/></svg>';
+const logo=document.querySelector('.sidebar .logo')?.outerHTML.replace('class="logo"','width="55" height="55"')||'☀';
+const rows=arr=>arr.map(x=>'<tr>'+x.map(a=>'<td>'+escape(a)+'</td>').join('')+'</tr>').join('');
+const equipmentRows=s.entries.map(x=>[x.name,String(x.qty),fmt(x.w,1),fmt(x.h,1),fmt(x.qty*x.w*x.h/1000,3)]);
+const pricesRows=s.costs.map(x=>[x.title,String(x.qty),money(x.unit),money(x.amount)]);
+const checks=s.checks.map(x=>'<li>'+escape(x.text)+'</li>').join('');
+return '<div class="study-report"><div class="study-report-header"><div><div style="display:flex;align-items:center;gap:10px">'+logo+'<div class="study-report-logo">SOLUZ<small class="study-report-sub" style="display:block;font-weight:normal">Consultoría de energía solar · A01744540</small></div></div></div><div style="text-align:right;font-size:12px"><strong>PROPUESTA TÉCNICO-COMERCIAL</strong><br>Fecha: '+escape(new Date().toLocaleDateString('es-MX'))+'<br>Estado: preliminar / académico</div></div>'+
+'<h1>Propuesta fotovoltaica: '+project+'</h1>'+
+'<div class="study-report-box"><strong>Resumen ejecutivo.</strong> Se propone, como demostración académica, un sistema de '+s.panels+' módulos Risen de 550 W ('+fmt(s.pv/1000,2)+' kWp DC), inversor/cargador MUST 5 kW y '+s.batteries+' baterías de 48 V en paralelo. La inversión preliminar es '+money(s.investment)+'. El dimensionamiento responde a un caso hipotético editable; no valida aún la instalación ni el ahorro real.</div>'+
+'<div class="study-report-metrics"><div>Consumo diario<b>'+fmt(s.daily,2)+' kWh</b></div><div>Demanda conectada<b>'+fmt(s.peak,0)+' W</b></div><div>Producción estimada<b>'+fmt(s.pvDay,2)+' kWh/día</b></div></div>'+
+'<h2>1. Inventario y consumo del aula</h2><p>Equipos y horarios de operación inventados para ejercicio. Consumo = cantidad × potencia (W) × horas/día ÷ 1000.</p><table><thead><tr><th>Equipo</th><th>Cant.</th><th>W c/u</th><th>h/día</th><th>kWh/día</th></tr></thead><tbody>'+rows(equipmentRows)+'</tbody></table>'+
+'<p><b>Total:</b> '+fmt(s.daily,2)+' kWh/día; '+fmt(s.month,1)+' kWh por 30 días. Demanda conectada máxima aproximada '+fmt(s.peak,0)+' W (no simultaneidad ni arranques modelados).</p>'+
+'<h2>2. Dimensionamiento y configuración fotovoltaica</h2><p>HSP='+fmt(s.hsp,1)+' h/día; rendimiento='+fmt(s.pr*100,0)+'%; P módulo=550 W; mínimos teóricos '+s.required+' módulos; instalados '+s.panels+' módulos ('+s.series+' serie × '+s.parallel+' paralelo). Potencia DC '+fmt(s.pv/1000,2)+' kWp; proyección diaria '+fmt(s.pvDay,2)+' kWh.</p>'+
+'<p>Risen RSM144-9-550M (STC): Vmp 42.2 V; Imp 13.04 A; Voc 49.8 V; Isc 13.94 A. Arreglo: Vmp '+fmt(s.vmp,1)+' V; Imp '+fmt(s.imp,2)+' A; Voc '+fmt(s.voc,1)+' V; Isc '+fmt(s.isc,2)+' A. La verificación de circuito abierto con temperatura mínima y corrientes por MPPT está pendiente.</p>'+
+'<h2>3. Inversor y compatibilidad preliminar</h2><p>Inversor MUST PV335048TLV: nominal '+fmt(s.inverterPower,0)+' W, batería 48 V nominal; MPPT configurado '+fmt(s.mpptMin,0)+'–'+fmt(s.mpptMax,0)+' V; potencia FV máxima configurada '+fmt(s.pvMax,0)+' W. Se trata como sistema aislado/respaldo, sin autorización de interconexión.</p><ul>'+checks+'</ul>'+
+'<h2>4. Banco de baterías y autonomía</h2><p>Ritar RLB10048MAX nominal 48 V, 104 Ah, capacidad comercial 4.8 kWh; '+s.batteries+' unidades en paralelo, 1 en serie. Capacidad bruta '+fmt(s.storage,1)+' kWh; carga esencial '+fmt(s.backupW,0)+' W durante '+fmt(s.backupHours,1)+' h deseadas. Se requieren '+s.requiredBatteries+' baterías según DoD '+fmt(s.dod*100,0)+'% y rendimiento '+fmt(s.batEff*100,0)+'%. Autonomía del banco configurado '+fmt(s.autonomy,2)+' h. El fabricante debe aprobar el paralelo y la compatibilidad BMS.</p>'+
+'<h2>5. Presupuesto preliminar (MXN)</h2><table><thead><tr><th>Concepto</th><th>Cant.</th><th>Unitario</th><th>Subtotal</th></tr></thead><tbody>'+rows(pricesRows)+'</tbody></table><div class="study-report-box"><b>Inversión total orientativa: '+money(s.investment)+'</b>. Los precios de equipo se capturaron de catálogos mexicanos y son editables; las partidas de instalación y gestión son estimaciones académicas, no ofertas de proveedores. IVA/envío pueden variar y deben validarse.</div>'+
+'<h2>6. Energía, valor económico y recuperación</h2>'+diagram+'<p>Consumo compensable ilustrativo: '+fmt(s.offset,1)+' kWh/mes (menor entre consumo y producción). Valor de energía ingresado: '+money(s.tariff)+'/kWh. Valor económico hipotético: '+money(s.valuation)+'/mes. Recuperación simple = inversión ÷ (12 × valor mensual) = '+(Number.isFinite(s.payback)?fmt(s.payback,1)+' años':'no calculable')+'. El modelo no describe una tarifa real ni garantiza facturación reducida.</p>'+
+'<h2>7. Supuestos, límites y anexos técnicos</h2><p>Todos los equipos del aula son hipótesis editables. Se asume clima promedio fijo (HSP), rendimiento global fijo, 30 días/mes, paneles STC y descarga de baterías con eficiencia constante. Se omiten consumos simultáneos reales, arranques, perfiles horarios, sombras, degradación, temperatura, selección de protecciones, cableado normativo, costos de mantenimiento, interconexión legal, compatibilidad BMS no confirmada y efectos tarifarios CFE. Documento educativo: no sustituye cálculo ejecutivo ni certificación de instalador.</p>'+
+'<p><b>Referencias comerciales consultadas el 04/12/2026:</b></p><ol><li><a href="https://globaloffice.mx/app/detalle/producto/nac-ecotecnologias/panel-solar-risen-550w-monocristalino/rsm144-9-550m">Global Office: Risen 550W y precio</a>; <a href="https://www.integratecnologia.com.mx/mx/energa-herramientas/9921-modulo-solar-risen-550w-50-vcc-monocristalino-144-celdas-perc-dim-2279-x-1134-x-35-mm.html">Integra: parámetros eléctricos</a>.</li><li><a href="https://linkenergy.store/producto/232302">MUST PV335048TLV, ficha</a>; <a href="https://linkenergy.store/soluciones/energia-solar-mexico">precio listado</a>.</li><li><a href="https://techstore.mx/producto/226381-epcom-power-line-by-ritar-rlb10048max-bateria-lifepo4-48-vcc-104">TechStore: Ritar RLB10048MAX</a>.</li></ol>'+
+'<div class="study-report-footer">SOLUZ · A01744540 · TE1020 · Propuesta preliminar para demostración de ingeniería · Generado desde la aplicación web sin servidor.</div></div>';
+}
+function update(){
+state=calc();boxes(state);
+if(!get('aulaReportShell').hidden){get('aulaReport').innerHTML=report(state)}
+}
+get('aulaRows').addEventListener('input',e=>{const row=e.target.closest('tr[data-row]');if(!row||!e.target.dataset.key)return;const key=e.target.dataset.key,i=+row.dataset.row;loads[i][key]=key==='name'?e.target.value:Number(e.target.value);const cell=row.querySelector('.aula-energy');const x=loads[i];if(cell)cell.textContent=fmt((Number(x.qty)||0)*(Number(x.w)||0)*(Number(x.h)||0)/1000,3);update()});
+get('aulaRows').addEventListener('click',e=>{const btn=e.target.closest('[data-delete]');if(!btn)return;loads.splice(Number(btn.dataset.delete),1);renderRows();update()});
+get('aulaAdd').addEventListener('click',()=>{loads.push({name:'Nuevo equipo',qty:1,w:100,h:4});renderRows();update()});
+get('aulaReset').addEventListener('click',()=>{loads=SAMPLE.map(x=>({...x}));renderRows();update()});
+const controls=['aulaName','aulaHsp','aulaPR','aulaSeries','aulaParallel','aulaInverterPower','aulaMpptMin','aulaMpptMax','aulaMaxPv','aulaBackupW','aulaBackupHours','aulaDod','aulaBatteryEff','aulaBatteryQty','aulaPanelPrice','aulaInverterPrice','aulaBatteryPrice','aulaLaborPrice','aulaPapersPrice','aulaEnergyPrice'];
+controls.forEach(id=>get(id).addEventListener('input',update));
+get('aulaSuggest').addEventListener('click',()=>{const s=calc();const perString=3;get('aulaSeries').value=perString;get('aulaParallel').value=Math.ceil(Math.max(1,s.required)/perString);update()});
+get('aulaBatterySuggest').addEventListener('click',()=>{get('aulaBatteryQty').value=calc().requiredBatteries;update()});
+get('aulaShowReport').addEventListener('click',()=>{const shell=get('aulaReportShell');shell.hidden=!shell.hidden;update();if(!shell.hidden)shell.scrollIntoView({behavior:'smooth',block:'start'})});
+get('aulaPrint').addEventListener('click',()=>{update();const container=get('aulaPrintContainer');container.innerHTML=report(state);requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()))});
+renderRows();update();
+})();
 </script>
 <div id="aulaPrintContainer" aria-hidden="true"></div>
 </body></html>
