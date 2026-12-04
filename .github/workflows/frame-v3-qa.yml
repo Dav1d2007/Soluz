@@ -2,7 +2,9 @@ name: SOLUZ FRAME · revisión visual
 on:
   push:
     branches:
+      - main
       - redesign/soluz-v3
+      - fix/te1020-entrega-final
   workflow_dispatch:
 
 permissions:
