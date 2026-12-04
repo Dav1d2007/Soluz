@@ -141,3 +141,43 @@ test('Accesibilidad y recursos locales: animación reducida y assets presentes',
   }
   expect(await page.locator('#enterSoluz').count()).toBe(1);
 });
+
+
+test('Fondo solar en bucle: video ligero, reproducción condicional y fallback', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  const video=page.locator('#frameSolarLoop');
+  await expect(video).toHaveCount(1);
+  await expect(page.locator('#introOverlay')).toBeVisible();
+  await expect.poll(()=>video.evaluate(el=>el.readyState),{timeout:15000}).toBeGreaterThanOrEqual(2);
+  const properties=await video.evaluate(el=>({
+    width:el.videoWidth,height:el.videoHeight,
+    muted:el.muted,loop:el.loop,hasAudio:el.mozHasAudio || false,
+    paused:el.paused
+  }));
+  expect(properties.width).toBe(960);
+  expect(properties.height).toBe(540);
+  expect(properties.muted).toBe(true);
+  expect(properties.loop).toBe(true);
+  expect(properties.paused).toBe(false);
+  await page.locator('#enterSoluz').click();
+  await expect.poll(()=>video.evaluate(el=>el.paused)).toBe(true);
+  await expect(page.locator('#inicio')).toHaveClass(/active/);
+
+  const file=await page.request.get('/assets/soluz-solar-loop.mp4');
+  const poster=await page.request.get('/assets/soluz-solar-poster.webp');
+  expect(file.ok()).toBe(true);
+  expect(poster.ok()).toBe(true);
+  expect((await file.body()).length).toBeLessThan(5000000);
+
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await expect(page.locator('#introOverlay')).toBeVisible();
+  expect(await page.locator('#frameSolarLoop').evaluate(el=>el.hasAttribute('src'))).toBe(false);
+
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await expect(page.locator('#introOverlay')).toBeVisible();
+  expect(await page.locator('#frameSolarLoop').evaluate(el=>el.hasAttribute('src'))).toBe(false);
+});
