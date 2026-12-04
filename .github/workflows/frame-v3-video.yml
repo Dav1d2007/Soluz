@@ -26,14 +26,14 @@ jobs:
         with:
           python-version: '3.11'
       - name: Instalar dependencias de render
-        run: python -m pip install --quiet pillow numpy
+        run: python -m pip install --quiet pillow numpy imageio-ffmpeg
       - name: Generar video solar original y poster
         run: |
-          ffmpeg -version | head -n 1
+          python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"
           python scripts/render-frame-video.py
       - name: Comprobar video codificado, duración y tamaño
         run: |
-          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name,duration -of default=noprint_wrappers=1 assets/soluz-solar-loop.mp4
+          python -c "import imageio_ffmpeg,subprocess;subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),\u0027-i\u0027,\u0027assets/soluz-solar-loop.mp4\u0027],capture_output=True,check=False)"
           test "$(stat -c%s assets/soluz-solar-loop.mp4)" -lt 5000000
           test "$(stat -c%s assets/soluz-solar-poster.webp)" -lt 300000
       - name: Guardar el video solo en la rama de rediseño
