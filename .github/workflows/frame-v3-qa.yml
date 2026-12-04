@@ -2,6 +2,7 @@ name: SOLUZ FRAME · revisión visual
 on:
   push:
     branches:
+      - main
       - redesign/soluz-v3
   workflow_dispatch:
 
