@@ -221,14 +221,24 @@
 .study-report{max-width:860px;margin:0 auto;background:white;color:#17334c;font:13px/1.5 Arial,sans-serif}.study-report h1{font-size:30px;letter-spacing:-.02em}.study-report h2{font-size:17px;margin:20px 0 8px;color:#123b5d}.study-report h3{font-size:14px;margin:12px 0 5px}.study-report-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;border-bottom:4px solid #f5b700}.study-report-logo{font-size:32px;font-weight:900;color:#123b5d}.study-report-sub{font-size:11px;color:#667f91}.study-report table{width:100%;border-collapse:collapse;font-size:11px}.study-report td,.study-report th{border-bottom:1px solid #e2eaf0;padding:6px 8px;text-align:left}.study-report th{background:#e9f1f6}.study-report-box{background:#eef5f9;border-left:4px solid #f5b700;padding:13px;margin:12px 0}.study-report-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.study-report-metrics>div{background:#eef5f9;padding:9px}.study-report-metrics b{display:block;color:#123b5d;font-size:17px}.study-report p{margin:8px 0}.study-report svg{max-width:100%}.study-report a{color:#123b5d;overflow-wrap:anywhere}.study-report-footer{border-top:1px solid #cbdbe2;margin-top:18px;padding-top:8px;color:#627a88;font-size:10px}
 @media(max-width:650px){.study-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.study-toolbar .field{width:100%}.study-report-metrics{grid-template-columns:1fr 1fr}}
 @media print{
- @page{size:A4;margin:13mm}
- body{background:white!important}
+ @page{size:A4;margin:13mm 12mm}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
  body > .app,body > #introOverlay{display:none!important}
- body > #aulaPrintContainer{display:block!important;position:static!important}
- #aulaPrintContainer .study-report{max-width:none!important;font-size:11px!important}
- #aulaPrintContainer h1{font-size:26px!important}#aulaPrintContainer h2{break-after:avoid}
- #aulaPrintContainer table,#aulaPrintContainer .study-report-box,#aulaPrintContainer .study-report-metrics{break-inside:avoid}
- #aulaPrintContainer a{color:#123b5d!important;text-decoration:none}
+ body > #aulaPrintContainer{display:block!important;position:static!important;margin:0!important;padding:0!important;width:100%!important}
+ #aulaPrintContainer *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box}
+ #aulaPrintContainer .study-report{width:100%!important;max-width:none!important;font-size:10.5px!important;line-height:1.45!important;overflow:visible!important}
+ #aulaPrintContainer .study-report-header{padding:10px 0 14px!important}
+ #aulaPrintContainer h1{font-size:24px!important;line-height:1.15!important;overflow-wrap:anywhere}
+ #aulaPrintContainer h2{font-size:15px!important;margin:17px 0 7px!important;break-after:avoid-page;page-break-after:avoid}
+ #aulaPrintContainer h3{break-after:avoid-page;page-break-after:avoid}
+ #aulaPrintContainer .study-report-box,#aulaPrintContainer .study-report-header,#aulaPrintContainer .study-report-metrics,#aulaPrintContainer svg{break-inside:avoid-page;page-break-inside:avoid}
+ #aulaPrintContainer table{width:100%!important;table-layout:auto!important;font-size:9.5px!important;break-inside:auto}
+ #aulaPrintContainer table thead{display:table-header-group}
+ #aulaPrintContainer table tbody tr{break-inside:avoid;page-break-inside:avoid}
+ #aulaPrintContainer table td,#aulaPrintContainer table th{padding:5px 5px!important;overflow-wrap:anywhere;vertical-align:top}
+ #aulaPrintContainer p,#aulaPrintContainer li{orphans:3;widows:3;overflow-wrap:anywhere}
+ #aulaPrintContainer a{color:#123b5d!important;text-decoration:none;overflow-wrap:anywhere}
+ #aulaPrintContainer .study-report-footer{margin-top:18px}
 }
 #aulaPrintContainer{display:none}
 </style>
@@ -385,8 +395,8 @@
 <div class="study-kpis"><div><small>Consumo compensable (kWh/mes)</small><strong id="aulaOffset">—</strong></div><div><small>Valor teórico (MXN/mes)</small><strong id="aulaSavings">—</strong></div><div><small>Recuperación simple</small><strong id="aulaPayback">—</strong></div></div>
 <div id="aulaEnergyBars" class="study-bars"></div>
 <div class="notice" style="margin-top:12px">El «ahorro» es solo un <b>valor económico hipotético de la energía desplazada</b>, no ahorro garantizado en facturación. En un sistema aislado no hay compensación automática con CFE: dependen del uso de energía, del sistema de suministro existente y de la posibilidad legal y técnica de interconexión. No se modelan ciclos de batería, reemplazos, incentivos, cargos fijos o financiación.</div>
-<div class="study-report-actions"><button id="aulaPrint" class="primary" type="button">🖨 Generar / imprimir propuesta PDF</button><button id="aulaShowReport" class="secondary" type="button">Vista previa del reporte</button></div>
-<p class="note">El botón abre la impresión del navegador. Selecciona <b>Guardar como PDF</b>. El reporte se genera al instante con los datos actuales; no requiere servidor ni base de datos.</p></div></div>
+<div class="study-report-actions"><button id="aulaPrint" class="primary" type="button">🖨 Generar propuesta · Guardar como PDF</button><button id="aulaShowReport" class="secondary" type="button">Vista previa del reporte</button></div>
+<p class="note">El botón genera el reporte con los datos actuales. En el diálogo del navegador elige <b>Destino: Guardar como PDF</b>, tamaño <b>A4</b>, revisa todas las páginas y presiona <b>Guardar</b>. Si los colores no aparecen en la vista previa, activa «Gráficos de fondo». No requiere servidor ni base de datos.</p></div></div>
 <div class="page-title"><div><h2>Fuentes y alcance</h2></div></div>
 <div class="card"><p class="note">Fuentes de referencia consultadas 04/12/2026: <a href="https://globaloffice.mx/app/detalle/producto/nac-ecotecnologias/panel-solar-risen-550w-monocristalino/rsm144-9-550m" target="_blank" rel="noopener">Global Office · módulo Risen 550 W</a>; <a href="https://www.integratecnologia.com.mx/mx/energa-herramientas/9921-modulo-solar-risen-550w-50-vcc-monocristalino-144-celdas-perc-dim-2279-x-1134-x-35-mm.html" target="_blank" rel="noopener">Integra · ficha del módulo</a>; <a href="https://linkenergy.store/producto/232302" target="_blank" rel="noopener">Link Energy · inversor MUST</a>; <a href="https://linkenergy.store/soluciones/energia-solar-mexico" target="_blank" rel="noopener">Link Energy · precio inversor</a>; <a href="https://techstore.mx/producto/226381-epcom-power-line-by-ritar-rlb10048max-bateria-lifepo4-48-vcc-104" target="_blank" rel="noopener">TechStore · batería Ritar</a>. Consultar además <a href="https://nexosolar.co/wp-content/uploads/2025/11/120V-PV3300-TLV-1.pdf" target="_blank" rel="noopener">hoja técnica MUST PV3300 TLV</a>, <a href="https://en.risen.com/uploads/20250114/Risen_TDS%20for%20p-type%20Single%20Glass%20Modules_IEC61215-2021_20250114.pdf" target="_blank" rel="noopener">ficha Risen</a> y <a href="https://wirelessshop.mx/download/RLB10048MAX-Datasheet.pdf" target="_blank" rel="noopener">ficha batería Ritar</a>. La conexión final exige cálculo eléctrico y validación profesional.</p></div>
 <div id="aulaReportShell" class="study-report-shell" hidden><div id="aulaReport"></div></div>
