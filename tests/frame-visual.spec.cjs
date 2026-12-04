@@ -69,6 +69,8 @@ test('Página móvil: portada, navegación y sin desbordamiento externo', async 
   await expect(page.locator('#aula')).toHaveClass(/active/);
   await page.waitForTimeout(1100);
   await page.screenshot({path:savePath(testInfo,'04-aula-mobile.png'),animations:'disabled'});
+  await expect(page.locator('#aula .page-title').first()).toHaveCSS('flex-direction','column');
+  await expect(page.locator('#solar .page-title').first()).toHaveCSS('flex-direction','column');
   const dimensions=await page.evaluate(()=>({
     outer:document.documentElement.scrollWidth,
     viewport:document.documentElement.clientWidth
