@@ -323,7 +323,7 @@
 <div class="page-title"><div><h2>01 · Inventario y consumo del aula</h2><p>Demanda coincidente máxima aproximada = suma de potencias; energía diaria = cantidad × watts × horas ÷ 1000.</p></div><span class="pill gold">Editable · Actualización automática</span></div>
 <div class="grid"><div class="card col12">
 <div class="study-toolbar"><div class="field"><label for="aulaName">Nombre del proyecto / aula</label><input id="aulaName" value="Aula escolar demostrativa · SOLUZ" maxlength="100"></div><div class="field"><label for="aulaAuthor">Nombre completo del responsable</label><input id="aulaAuthor" value="" maxlength="90" placeholder="Escribe aquí tu nombre para el PDF"></div><div class="field"><label for="aulaGroup">Grupo TE1020</label><input id="aulaGroup" value="" maxlength="40" placeholder="Ej. 301"></div><button class="secondary" id="aulaAdd" type="button">+ Agregar equipo</button><button class="secondary" id="aulaReset" type="button">Restablecer ejemplo</button></div>
-<div class="study-scroll"><table class="study-table"><thead><tr><th>Equipo</th><th>Cantidad</th><th>Potencia (W)</th><th>Horas/día</th><th>Consumo (kWh/día)</th><th>Acción</th></tr></thead><tbody id="aulaRows"></tbody></table></div>
+<div id="aulaRuntimeWarning" class="notice" role="alert" style="display:none;margin:12px 0;color:#945416;border-color:#f0d090">No se pudo iniciar el simulador de aula. Actualiza esta página con Ctrl + Shift + R. Si el aviso continúa, consulta la consola del navegador.</div><div class="study-scroll"><table class="study-table"><thead><tr><th>Equipo</th><th>Cantidad</th><th>Potencia (W)</th><th>Horas/día</th><th>Consumo (kWh/día)</th><th>Acción</th></tr></thead><tbody id="aulaRows"></tbody></table></div>
 <div class="study-kpis"><div><small>Demanda conectada (W)</small><strong id="aulaPeak">—</strong></div><div><small>Consumo diario (kWh)</small><strong id="aulaDaily">—</strong></div><div><small>Consumo en 30 días (kWh)</small><strong id="aulaMonth">—</strong></div></div>
 </div></div>
 <div class="page-title"><div><h2>02 · Paneles y arreglo fotovoltaico</h2><p>Modelo de panel real: Risen RSM144-9-550M de 550 W. Sus parámetros corresponden a condiciones estándar (STC).</p></div></div>
@@ -676,10 +676,12 @@ updateSolar();
  update();
 })();
 
+</script>
+<script>
 /* SOLUZ: proyecto escolar demostrativo, generación técnica y reporte del navegador. */
 (function(){
 'use strict';
-const get=id=>document.getElementById(id);if(!get('aulaRows'))return;
+const get=id=>document.getElementById(id);if(!get('aulaRows'))return;const warning=get('aulaRuntimeWarning');
 const SAMPLE=[
  {name:'Luminaria LED',qty:12,w:18,h:7},
  {name:'Ventilador',qty:2,w:75,h:6},
@@ -780,7 +782,7 @@ get('aulaSuggest').addEventListener('click',()=>{const s=calc();const perString=
 get('aulaBatterySuggest').addEventListener('click',()=>{get('aulaBatteryQty').value=calc().requiredBatteries;update()});
 get('aulaShowReport').addEventListener('click',()=>{const shell=get('aulaReportShell');shell.hidden=!shell.hidden;update();if(!shell.hidden)shell.scrollIntoView({behavior:'smooth',block:'start'})});
 get('aulaPrint').addEventListener('click',()=>{update();const container=get('aulaPrintContainer');container.innerHTML=report(state);requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()))});
-renderRows();update();
+try{renderRows();update();if(warning)warning.style.display='none'}catch(error){if(warning){warning.style.display='block';warning.textContent='Error al inicializar el simulador: '+error.message+' — recarga con Ctrl + Shift + R.';}console.error('SOLUZ aula:',error)}
 })();
 </script>
 <div id="aulaPrintContainer" aria-hidden="true"></div>
