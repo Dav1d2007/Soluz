@@ -1,0 +1,37 @@
+name: SOLUZ FRAME · revisión visual
+on:
+  push:
+    branches:
+      - redesign/soluz-v3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Descargar la rama
+        uses: actions/checkout@v4
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar Playwright
+        run: npm install --no-save @playwright/test@1.56.1
+      - name: Verificar Google Chrome disponible en el runner
+        run: google-chrome --version
+      - name: Probar portada, atlas, aula y PDF
+        run: npx playwright test --config tests/playwright.config.cjs
+      - name: Guardar capturas y PDF
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soluz-frame-v3-capturas-y-pdf
+          path: |
+            tests/test-results/
+            tests/playwright-report/
+          retention-days: 7
+          if-no-files-found: warn
