@@ -94,9 +94,9 @@
   .section .hero::after{
     content:"";inset:0;z-index:0;position:absolute;
     pointer-events:none;opacity:.62;
-    background-image:url("../assets/soluz-mesh.svg");
-    background-size:288px 288px;
-    background-repeat:repeat;
+    background-image:radial-gradient(circle 280px at var(--frame-focus-x,80%) var(--frame-focus-y,25%),rgba(255,216,133,.12),transparent 76%),url("../assets/soluz-mesh.svg");
+    background-size:cover,288px 288px;
+    background-repeat:no-repeat,repeat;
     mask-image:linear-gradient(90deg,transparent 25%,#000 100%);
     -webkit-mask-image:linear-gradient(90deg,transparent 25%,#000 100%);
   }
