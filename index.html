@@ -311,6 +311,16 @@ button.secondary:hover{transform:translateY(-1px)}
 @media(max-width:760px){.sidebar{position:static;height:auto;box-shadow:none}.nav:hover{transform:none}.topbar{backdrop-filter:none}.intro-edition{font-size:9px;letter-spacing:.09em}.intro-card{padding:32px 15px}.intro-logo-badge{width:95px;height:95px;border-radius:25px}.intro-brand{font-size:64px}.intro-desc{font-size:14px}.regional-visual svg{max-height:none}.division-map-panel{margin-top:2px}}
 @media(max-width:430px){.intro-card{padding:22px 13px}.intro-edition{margin-bottom:18px}.intro-brand{font-size:59px}.intro-actions{gap:10px}.intro-btn{width:100%;padding:13px}.intro-tip{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Hallazgos totalmente documentados */
+.verified-fact{display:flex;flex-direction:column;min-width:0;background:linear-gradient(145deg,#fff,#f8fbfc);border:1px solid #dce8ef;border-radius:17px;padding:18px}
+.verified-fact .data{font-size:clamp(22px,2.4vw,31px);font-weight:900;letter-spacing:-.035em;color:#164768;margin:6px 0 9px;display:block}
+.verified-fact .explain{font-size:12px;line-height:1.6;color:#567183;flex:1;margin:0 0 10px}
+.verified-fact .idx{font-size:10px;color:#ae8208;font-weight:800;letter-spacing:.09em}
+.fact-scope{padding:7px 9px;border-radius:8px;background:#ecf4f8;color:#5b7585;font-size:10px;line-height:1.4}
+.fact-source{border-top:1px solid #e2edf2;margin-top:12px;padding-top:10px;display:flex;gap:9px;justify-content:space-between;align-items:start;flex-wrap:wrap}
+.fact-source span{font-size:10px;color:#708695;max-width:70%}.fact-source a{font-size:11px;font-weight:800;text-decoration:none;color:#136384;white-space:nowrap}
+.fact-source a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -637,9 +647,64 @@ const reflections=[['Si aumentamos la tensión y mantenemos constante la potenci
 function reflectRender(){const r=reflections[ri];$('#reflectionCount').textContent=`${ri+1} / ${reflections.length}`;$('#reflectionQuestion').textContent=r[0];$('#reflectionOptions').innerHTML=r[1].map(x=>`<button class="option">${x}</button>`).join('');$('#reflectionFeedback').className='feedback';$('#nextReflection').style.display='none';$$('#reflectionOptions .option').forEach((b,i)=>b.onclick=()=>{const f=$('#reflectionFeedback');const ok=i===r[2];f.className='feedback visible '+(ok?'correct':'wrong');f.textContent=(ok?'✓ Correcto. ':'✕ Revisa tu respuesta. ')+r[3];$$('#reflectionOptions .option').forEach(x=>x.disabled=true);$('#nextReflection').style.display='inline-block'})}$('#nextReflection').onclick=()=>{ri=(ri+1)%reflections.length;reflectRender()};reflectRender();
 function tx(){let P=+$('#power').value,V=+$('#voltage').value,R=+$('#resistance').value,pf=+$('#pf').value;let good=P>0&&V>0&&R>=0&&pf>0&&pf<=1&&[P,V,R,pf].every(Number.isFinite);const err=$('#transmitError');err.className=good?'feedback':'feedback visible wrong';err.textContent=good?'':'Introduce valores válidos: P y V positivos, R no negativa y 0 < cos φ ≤ 1.';if(!good){$('#currentResult').textContent='—';$('#lossResult').textContent='—';$('#lossBars').innerHTML='';return}let I=P*1e6/(Math.sqrt(3)*V*1e3*pf),loss=3*I*I*R/1e6;$('#currentResult').textContent=fmt(I,2)+' A';$('#lossResult').textContent=fmt(loss,4)+' MW';const vs=[115,230,400,500],values=vs.map(v=>{let c=P*1e6/(Math.sqrt(3)*v*1000*pf);return [v,3*c*c*R/1e6]});const max=Math.max(...values.map(x=>x[1]),.0000001);$('#lossBars').innerHTML=values.map(x=>`<div class="bar-row"><span class="bar-label">${x[0]} kV</span><div class="bar-track"><div class="bar-fill" style="width:${x[1]/max*100}%"></div></div><div class="bar-number">${fmt(x[1],3)} MW</div></div>`).join('')}['power','voltage','resistance','pf'].forEach(id=>$('#'+id).addEventListener('input',tx));tx();
 function tr(){const vp=+$('#vp').value,r=+$('#ratio').value,s=+$('#apparent').value;const ok=vp>0&&r>0&&s>0&&[vp,r,s].every(Number.isFinite);$('#transformError').className=ok?'feedback':'feedback visible wrong';$('#transformError').textContent=ok?'':'Introduce valores mayores que cero para tensión, relación de espiras y potencia.';if(!ok){['vsResult','ipResult','isResult','sResult'].forEach(x=>$('#'+x).textContent='—');return}let vs=vp/r,ip=s*1000/vp,is=s*1000/vs;$('#vsResult').textContent=fmt(vs,2)+' V';$('#ipResult').textContent=fmt(ip,2)+' A';$('#isResult').textContent=fmt(is,2)+' A';$('#sResult').textContent=fmt(s,2)+' kVA';$('#vpDisplay').textContent=vp>=1000?fmt(vp/1000,2)+' kV':fmt(vp,1)+' V';$('#vsDisplay').textContent=vs>=1000?fmt(vs/1000,2)+' kV':fmt(vs,1)+' V'}['vp','ratio','apparent'].forEach(id=>$('#'+id).addEventListener('input',tr));tr();
-const titles={recursos:['¿Qué porcentaje de la electricidad mexicana se genera con fósiles?','¿Cómo varían las emisiones por kWh entre tecnologías?','¿Por qué la nuclear puede considerarse limpia pero no renovable?','¿Cuánto aportan solar, eólica, hidráulica y geotermia?','¿Qué fuentes dependen del clima?'],generacion:['¿Qué tecnología produce más electricidad en México?','¿Cuál es la central con mayor capacidad instalada?','¿Cuánta electricidad produce una central nuclear?','¿Cómo han evolucionado solar y eólica?','¿Cuántos hogares podría abastecer una central?'],transmision:['¿Cuántos kilómetros tiene la red nacional de transmisión?','¿Por qué se usan líneas de 400 kV?','¿Qué sistemas eléctricos están aislados del SIN?','¿Qué distancias recorre la electricidad?','¿Cómo cambian las pérdidas al subir tensión?'],distribucion:['¿Cuántos usuarios reciben electricidad por distribución?','¿Cuántos kilómetros de redes existen?','¿Qué porcentaje de energía se pierde?','¿Cómo se reduce la tensión para una vivienda?','¿Cómo difieren consumos residenciales e industriales?']};let activeFact='todos';const kinds=[['todos','Todos'],['recursos','Recursos'],['generacion','Generación'],['transmision','Transmisión'],['distribucion','Distribución']];
-function renderFacts(){ $('#factFilters').innerHTML=kinds.map(x=>`<button class="tab ${x[0]===activeFact?'active':''}" data-filter="${x[0]}">${x[1]}</button>`).join('');$('#factCards').innerHTML=Object.entries(titles).filter(([k])=>activeFact==='todos'||k===activeFact).flatMap(([k,arr])=>arr.map((title,i)=>{let extra='';let num='Dato pendiente';let width=0;if(k==='generacion'&&i===3){num='580 MW fotovoltaicos';extra='Capacidad en contratos legados de CFE 2024; no mide evolución nacional.';width=15}if(k==='transmision'&&i===4){num='Pérdidas ∝ I²';extra='Relación física verificable con el simulador; no es un indicador geográfico.';width=50}if(k==='distribucion'&&i===3){num='Vp/Vs = Np/Ns';extra='Relación del transformador ideal; prueba el simulador.';width=50}if(k==='distribucion'&&i===2){num='13.22 %';extra='Pérdidas reguladas de media y baja tensión, CFE 2022, p. 11; no representa todas las redes nacionales.';width=13.22}return `<article class="finding"><span class="idx">${k.toUpperCase()} · ${i+1}/5</span><h3>${title}</h3><span class="data">${num}</span><p class="explain">${extra||'Faltan indicador cuantitativo y referencia específica; no se inventa un valor.'}</p><div class="mini-graphic"><div style="width:${width}%"></div></div></article>`})).join('');$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{activeFact=b.dataset.filter;renderFacts()}))}renderFacts();
 
+/* 20 hallazgos cuantitativos verificables: cinco por módulo y fuente precisa */
+const factsSources={
+ fuel:{name:'CFE Informe Anual 2024 · CFE Generación VI, p. 59',url:'https://sil.gobernacion.gob.mx/Archivos/Documentos/2025/08/asun_4915799_20250806_1754491587.pdf#page=65'},
+ generation:{name:'CFE Informe Anual 2024 · CFE Generación VI, p. 60',url:'https://sil.gobernacion.gob.mx/Archivos/Documentos/2025/08/asun_4915799_20250806_1754491587.pdf#page=66'},
+ transmission:{name:'CFE Informe Anual 2022 · CFE Transmisión, pp. 123–124',url:'https://beta.cfe.mx/finanzas/reportes-financieros/Informe%20Anual%20Documentos/Informe%20Anual%20Portal.pdf#page=125'},
+ divisions:{name:'CFE, PAM de las RGD 2024–2038 · Figura III.1, p. 7',url:'https://www.cfe.gob.mx/distribucion/cumplimiento/Documents/PAM%20RGD%202024-2038%20VF.pdf#page=13'},
+ low:{name:'CFE Distribución, Informe Público Anual 2023 · p. 8',url:'https://www.cfe.gob.mx/distribucion/cumplimiento/Informes%20Pblicos/2023/Anual%202023/Informe%20P%C3%BAblico%20Anual%202023.pdf#page=8'},
+ medium:{name:'CFE Distribución, Informe Público Anual 2023 · p. 9',url:'https://www.cfe.gob.mx/distribucion/cumplimiento/Informes%20Pblicos/2023/Anual%202023/Informe%20P%C3%BAblico%20Anual%202023.pdf#page=9'},
+ meters:{name:'CFE Distribución, Informe Público Anual 2023 · p. 12',url:'https://www.cfe.gob.mx/distribucion/cumplimiento/Informes%20Pblicos/2023/Anual%202023/Informe%20P%C3%BAblico%20Anual%202023.pdf#page=12'}
+};
+const factsData={
+ recursos:[
+ ['Combustóleo: mayor uso','+8.9 %','Creció el consumo de combustóleo de EPS CFE Generación VI en 2024 frente a 2023; 65,524 TJ frente a 60,186 TJ.','fuel'],
+ ['Diésel: aumento destacado','+56.5 %','Variación del consumo de diésel en CFE Generación VI de 2023 a 2024: de 11,839 a 18,529 TJ.','fuel'],
+ ['Gas natural: menor consumo','−6.6 %','El consumo de gas natural de CFE Generación VI pasó de 36,021 a 33,640 TJ entre 2023 y 2024.','fuel'],
+ ['Vapor geotérmico: reducción','−24.2 %','CFE Generación VI reportó 12,534 TJ en 2023 y 9,505 TJ en 2024 de vapor geotérmico.','fuel'],
+ ['Agua turbinada: menor volumen','−7.8 %','El volumen de agua turbinada de CFE Generación VI fue 52,684 Mm³ en 2024 frente a 57,165 Mm³ en 2023.','fuel']
+ ],
+ generacion:[
+ ['Capacidad instalada de Generación VI','8,813.7 MW','Capacidad instalada de la empresa CFE Generación VI en 2024. No es la capacidad total de México.','generation'],
+ ['Capacidad de energía limpia','64.7 %','Fracción de la capacidad instalada de CFE Generación VI correspondiente a unidades limpias en 2024.','generation'],
+ ['Generación eléctrica neta total','20,859 GWh','Generación neta anual de CFE Generación VI en 2024, incluidas fuentes limpias y fósiles.','generation'],
+ ['Generación limpia anual','52 %','Participación de la generación neta con fuentes limpias en CFE Generación VI durante 2024.','generation'],
+ ['Aportación hidroeléctrica','10,376 GWh','Generación hidroeléctrica limpia de CFE Generación VI en 2024, alrededor del 96 % de su generación limpia.','generation']
+ ],
+ transmision:[
+ ['Longitud de líneas de transmisión','110,449 km','Inventario de la Red Nacional de Transmisión a cargo de CFE en 2022.','transmission'],
+ ['Crecimiento anual de la red','+102 km','Incremento de longitud de líneas CFE Transmisión: 110,347 km en 2021 frente a 110,449 km en 2022.','transmission'],
+ ['Subestaciones de transmisión','2,279','Número de subestaciones reportadas por CFE Transmisión al cierre de 2022.','transmission'],
+ ['Capacidad de transformación','165,541 MVA','Capacidad conjunta de transformación de las subestaciones CFE Transmisión al cierre de 2022.','transmission'],
+ ['Intervalo de voltajes de la red','69–400 kV','Valores extremos de tensión de las líneas que integraban la Red Nacional de Transmisión de CFE en 2022.','transmission']
+ ],
+ distribucion:[
+ ['Divisiones de distribución','16','CFE organizó su servicio de distribución en 16 divisiones operativas según el PAM 2024–2038.','divisions'],
+ ['Zonas de distribución','150','Las 16 divisiones de CFE se componían de 150 zonas de distribución según la figura oficial de 2024.','divisions'],
+ ['Nuevas conexiones en baja tensión','2.74 millones','CFE Distribución realizó estas conexiones de nuevos suministros durante 2023.','low'],
+ ['Nuevas conexiones en media tensión','24,836','Cantidad de nuevos suministros de media tensión conectados por CFE Distribución durante 2023.','medium'],
+ ['Medidores para generación limpia','78,477','Medidores bidireccionales instalados en servicios con generación limpia por CFE Distribución en 2023.','meters']
+ ]
+};
+const factsLabels={recursos:'Recursos energéticos',generacion:'Generación',transmision:'Transmisión',distribucion:'Distribución'};
+const factKinds=[['todos','Todos (20)'],['recursos','Recursos (5)'],['generacion','Generación (5)'],['transmision','Transmisión (5)'],['distribucion','Distribución (5)']];
+let activeFact='todos';
+function renderFacts(){
+  const f=document.getElementById('factFilters'),list=document.getElementById('factCards');
+  if(!f||!list)return;
+  f.innerHTML=factKinds.map(([k,label])=>'<button class="tab '+(activeFact===k?'active':'')+'" data-filter="'+k+'" aria-pressed="'+(activeFact===k)+'">'+label+'</button>').join('');
+  list.innerHTML=Object.keys(factsData).filter(k=>activeFact==='todos'||k===activeFact).flatMap(k=>factsData[k].map((data,i)=>{
+    const [title,value,explain,key]=data,source=factsSources[key];
+    const year=key==='transmission'?'2022':key==='low'||key==='medium'||key==='meters'?'2023':'2024';
+    const bar=k==='recursos' ? '<div class="fact-scope">Variación porcentual de consumo respecto de 2023 · EPS CFE Generación VI</div>' : '<div class="fact-scope">Año de referencia: '+year+' · alcance indicado en el dato</div>';
+    return '<article class="finding verified-fact"><span class="idx">'+factsLabels[k]+' · '+(i+1)+'/5 · '+year+'</span><h3>'+title+'</h3><span class="data">'+value+'</span><p class="explain">'+explain+'</p>'+bar+'<div class="fact-source"><span>Fuente: '+source.name+'</span><a href="'+source.url+'" target="_blank" rel="noopener noreferrer">Ver fuente ↗</a></div></article>';
+  })).join('');
+  list.querySelectorAll('a').forEach(a=>a.setAttribute('title','Abrir documento oficial de origen'));
+  f.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{activeFact=b.dataset.filter;renderFacts()}));
+}
+renderFacts();
 </script>
 <script>/* Laboratorio solar V2. Modelo geométrico, sin curvas I-V ni especificaciones inventadas. */
 (function(){
