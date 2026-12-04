@@ -454,12 +454,16 @@ body.fx-enabled .section.active .card.reveal-on-scroll.is-visible:hover{transfor
 <!-- FRAME visual extension: safe to remove; all app logic stays inline. -->
 <link rel="stylesheet" href="styles/frame-v3.css">
 <link rel="stylesheet" href="styles/frame-v3-scenes.css">
+<link rel="stylesheet" href="styles/frame-v3-video.css">
 </head>
 <body>
 
 <div class="intro-overlay" id="introOverlay" aria-label="Portada de bienvenida de SOLUZ">
  <div class="landing-layer-grid" aria-hidden="true"></div>
  <div class="landing-layer-aurora" aria-hidden="true"></div>
+ <div class="frame-video-stage" aria-hidden="true">
+  <video class="frame-video-loop" id="frameSolarLoop" muted loop playsinline preload="none" poster="assets/soluz-solar-poster.webp" tabindex="-1"></video>
+ </div>
  <div class="landing-topline">
   <div class="landing-nav-brand"><svg class="landing-nav-logo" viewBox="0 0 90 90" aria-label="Logotipo de SOLUZ" role="img"><path d="M19 39 A30 30 0 0 1 69 27" stroke="#F5B700" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M70 12 L74 3 M80 29 L88 25" stroke="#F5B700" stroke-width="5" stroke-linecap="round"/><g fill="#87bed8"><path d="M29 43h23l-8 16H20z"/><path d="M57 43h23l-8 16H48z"/><path d="M18 65h23l-8 16H9z"/><path d="M46 65h23l-8 16H37z"/></g></svg><div class="landing-nav-name">SOLUZ<span>·</span></div></div>
   <div class="landing-top-meta"><span class="landing-live-dot"></span> TEC DE MONTERREY <span class="landing-top-divider">/</span> TE1020 · 2026</div>
@@ -1129,4 +1133,5 @@ window.SOLUZ_NAV={route,showCover};
 <!-- FRAME visual microinteractions; independent of the calculators and PDF. -->
 <script defer src="scripts/frame-v3-motion.js"></script>
 <script defer src="scripts/frame-v3-scenes.js"></script>
+<script defer src="scripts/frame-v3-video.js"></script>
 </body></html>
