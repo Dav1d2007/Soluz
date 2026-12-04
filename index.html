@@ -451,6 +451,8 @@ body.fx-enabled .section.active .card.reveal-on-scroll.is-visible:hover{transfor
 @media print{.landing-layer-grid,.landing-layer-aurora{display:none!important}}
 
 </style>
+<!-- FRAME visual extension: safe to remove; all app logic stays inline. -->
+<link rel="stylesheet" href="styles/frame-v3.css">
 </head>
 <body>
 
@@ -1123,4 +1125,6 @@ window.SOLUZ_NAV={route,showCover};
   }
 })();
 </script>
+<!-- FRAME visual microinteractions; independent of the calculators and PDF. -->
+<script defer src="scripts/frame-v3-motion.js"></script>
 </body></html>
