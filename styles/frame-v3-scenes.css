@@ -298,3 +298,40 @@
 @media screen and (prefers-reduced-motion:reduce){
   .section > .page-title:first-child::after{animation:none!important}
 }
+
+/* FRAME-MOBILE-TITLE-FIX: headings may have a long title and a gold pill.
+   Stack them instead of compressing the academic heading into a narrow column. */
+@media screen and (max-width:790px){
+  .section .page-title{
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:10px;
+  }
+  .section .page-title > div:first-child{
+    display:block;
+    flex:none;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .section .page-title h2{
+    display:block;
+    width:100%;
+    max-width:100%;
+    overflow-wrap:normal;
+    text-wrap:balance;
+    line-height:1.16;
+  }
+  .section .page-title p{
+    max-width:100%;
+    overflow-wrap:break-word;
+    margin-top:9px;
+  }
+  .section .page-title > .pill,
+  .section .page-title > .badge{
+    align-self:flex-start;
+    max-width:100%;
+    white-space:normal;
+  }
+}
