@@ -181,3 +181,54 @@ test('Fondo solar en bucle: video ligero, reproducción condicional y fallback',
   await expect(page.locator('#introOverlay')).toBeVisible();
   expect(await page.locator('#frameSolarLoop').evaluate(el=>el.hasAttribute('src'))).toBe(false);
 });
+
+
+test('TE1020 · auditoría numérica: potencia, conexiones, autonomía y reporte congruentes', async ({page}) => {
+  await enter(page);
+  await page.locator('.nav[data-view="aula"]').click();
+  await expect(page.locator('#aula')).toHaveClass(/active/);
+  // Cálculo independiente: 12*18+2*75+250+10*60+1500+15 = 2731 W.
+  // Energía independiente = (1512+900+1000+3000+9000+120)/1000 = 15.532 kWh/día.
+  await expect(page.locator('#aulaPeak')).toContainText('2,731');
+  await expect(page.locator('#aulaDaily')).toContainText('15.53');
+  // 3S × 3P, 550 W/panel, Vmp=42.2 V, Imp=13.04 A:
+  await expect(page.locator('#aulaInstalled')).toHaveText('9');
+  await expect(page.locator('#aulaPvKw')).toContainText('4.95');
+  await expect(page.locator('#aulaVmp')).toContainText('126.6');
+  await expect(page.locator('#aulaImp')).toContainText('39.12');
+  // 2 baterías × 4800 Wh × 80% DoD × 90% rendimiento / 600 W = 11.52 h.
+  await expect(page.locator('#aulaAutonomy')).toContainText('11.5');
+  // Presupuesto = 9*1740 + 15519.52 + 2*21103.39 + 14500 + 4500 = 92386.30 MXN.
+  await expect(page.locator('#aulaCostTotal')).toContainText('92,386.30');
+
+  await page.locator('#aulaParallel').fill('2');
+  await expect(page.locator('#aulaInstalled')).toHaveText('6');
+  await expect(page.locator('#aulaPvKw')).toContainText('3.30');
+  await expect(page.locator('#aulaImp')).toContainText('26.08');
+  await expect(page.locator('#aulaCostTotal')).toContainText('87,166.30');
+  await page.locator('#aulaShowReport').click();
+  const report=page.locator('#aulaReport');
+  await expect(report).toContainText('6 módulos Risen');
+  await expect(report).toContainText('3 serie × 2 paralelo');
+  await expect(report).toContainText('87,166.30');
+
+  // A single panel in series is below the 60 V MPPT minimum: show an invalid check,
+  // never silently mark an infeasible string as electrically compatible.
+  await page.locator('#aulaSeries').fill('1');
+  await expect(page.locator('#aulaChecks .study-check.bad').first()).toBeVisible();
+  await expect(page.locator('#aulaChecks')).toContainText('MPPT');
+});
+
+test('TE1020 · trazabilidad comercial y límites de compatibilidad explícitos', async ({page}) => {
+  await enter(page);
+  await page.locator('.nav[data-view="aula"]').click();
+  const section=page.locator('#aula');
+  await expect(section).toContainText('Validación técnica documentada');
+  await expect(section).toContainText('04/12/2026');
+  await expect(section).toContainText('corriente máxima admitida por el MPPT');
+  await expect(section).toContainText('compatibilidad BMS');
+  await expect(section).toContainText('Presupuesto supuesto editable');
+  await expect(section.locator('a[href*="syscom.mx/products/232302"]')).toHaveCount(1);
+  await expect(section.locator('a[href*="gammakit.com.mx/producto"]')).toHaveCount(1);
+  await expect(section).toContainText('no autorización de obra');
+});
