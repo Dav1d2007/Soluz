@@ -21,8 +21,8 @@ jobs:
           node-version: '22'
       - name: Instalar Playwright
         run: npm install --no-save @playwright/test@1.56.1
-      - name: Instalar Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Verificar Google Chrome disponible en el runner
+        run: google-chrome --version
       - name: Probar portada, atlas, aula y PDF
         run: npx playwright test --config tests/playwright.config.cjs
       - name: Guardar capturas y PDF
