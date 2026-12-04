@@ -222,3 +222,79 @@
 }
 
 /* Intentionally no @media print styles; all report output is unchanged. */
+
+/* A sophisticated light editorial cover for five data-first chapters.
+   Their original headings, paragraphs and controls remain untouched. */
+@media screen {
+  #recursos > .page-title:first-child,
+  #generacion > .page-title:first-child,
+  #transmision > .page-title:first-child,
+  #distribucion > .page-title:first-child,
+  #datos > .page-title:first-child {
+    position:relative;
+    border:1px solid rgba(197,220,233,.8);
+    border-radius:23px;
+    padding:28px 32px;
+    margin-top:0;
+    margin-bottom:28px;
+    overflow:hidden;
+    isolation:isolate;
+    background:
+      radial-gradient(circle at 95% 18%,rgba(252,197,72,.16),transparent 28%),
+      linear-gradient(109deg,rgba(253,254,255,.98),rgba(234,245,250,.86)),
+      url("../assets/soluz-mesh.svg");
+    background-size:cover,cover,288px 288px;
+    box-shadow:0 17px 47px rgba(15,54,77,.055);
+  }
+  #recursos > .page-title:first-child::before,
+  #generacion > .page-title:first-child::before,
+  #transmision > .page-title:first-child::before,
+  #distribucion > .page-title:first-child::before,
+  #datos > .page-title:first-child::before {
+    width:4px;left:0;top:25px;bottom:25px;
+    border-radius:0 6px 6px 0;
+    background:linear-gradient(#ffd95f,#e9ad06);
+    box-shadow:0 0 23px rgba(245,183,0,.19);
+  }
+  #recursos > .page-title:first-child::after,
+  #generacion > .page-title:first-child::after,
+  #transmision > .page-title:first-child::after,
+  #distribucion > .page-title:first-child::after,
+  #datos > .page-title:first-child::after {
+    content:"";flex:0 0 auto;align-self:center;
+    margin-left:auto;width:130px;height:130px;max-width:130px;min-width:0;
+    border-radius:50%;border:1px solid rgba(66,144,175,.17);
+    background:radial-gradient(circle,rgba(245,183,0,.11),transparent 60%);
+    box-shadow:0 0 0 18px rgba(66,144,175,.035),
+               0 0 0 40px rgba(66,144,175,.02);
+    animation:frameSceneOrbitBreath 11s ease-in-out infinite alternate;
+  }
+  #recursos > .page-title:first-child h2,
+  #generacion > .page-title:first-child h2,
+  #transmision > .page-title:first-child h2,
+  #distribucion > .page-title:first-child h2,
+  #datos > .page-title:first-child h2 {
+    color:#103b57;
+    font-weight:700;letter-spacing:-.06em;
+  }
+  #recursos > .page-title:first-child p,
+  #generacion > .page-title:first-child p,
+  #transmision > .page-title:first-child p,
+  #distribucion > .page-title:first-child p,
+  #datos > .page-title:first-child p {color:#55778b}
+}
+@media screen and (max-width:790px){
+  #recursos > .page-title:first-child,
+  #generacion > .page-title:first-child,
+  #transmision > .page-title:first-child,
+  #distribucion > .page-title:first-child,
+  #datos > .page-title:first-child{padding:23px 22px;border-radius:19px}
+  #recursos > .page-title:first-child::after,
+  #generacion > .page-title:first-child::after,
+  #transmision > .page-title:first-child::after,
+  #distribucion > .page-title:first-child::after,
+  #datos > .page-title:first-child::after{display:none}
+}
+@media screen and (prefers-reduced-motion:reduce){
+  .section > .page-title:first-child::after{animation:none!important}
+}
