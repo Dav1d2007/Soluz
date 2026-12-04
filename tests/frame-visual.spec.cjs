@@ -40,7 +40,8 @@ test('Portada y nueve capítulos: navegación, capas y escritorio', async ({page
       // Five chapters use the original compact editorial heading, not a hero.
       await expect(page.locator('#'+module+' .page-title').first()).toBeVisible();
     }
-    await page.screenshot({path:savePath(testInfo,'desktop-'+module+'.png')});
+    await page.waitForTimeout(1100);
+    await page.screenshot({path:savePath(testInfo,'desktop-'+module+'.png'),animations:'disabled'});
   }
   await page.locator('#brandHome').click();
   await expect(page.locator('#introOverlay')).toBeVisible();
@@ -58,13 +59,16 @@ test('Página móvil: portada, navegación y sin desbordamiento externo', async 
   await page.screenshot({path:savePath(testInfo,'01-cover-mobile.png')});
   await page.locator('#enterSoluz').click();
   await expect(page.locator('#inicio')).toHaveClass(/active/);
-  await page.screenshot({path:savePath(testInfo,'02-home-mobile.png')});
+  await page.waitForTimeout(1100);
+  await page.screenshot({path:savePath(testInfo,'02-home-mobile.png'),animations:'disabled'});
   await page.locator('.nav[data-view="solar"]').click();
   await expect(page.locator('#solar')).toHaveClass(/active/);
-  await page.screenshot({path:savePath(testInfo,'03-solar-mobile.png')});
+  await page.waitForTimeout(1100);
+  await page.screenshot({path:savePath(testInfo,'03-solar-mobile.png'),animations:'disabled'});
   await page.locator('.nav[data-view="aula"]').click();
   await expect(page.locator('#aula')).toHaveClass(/active/);
-  await page.screenshot({path:savePath(testInfo,'04-aula-mobile.png')});
+  await page.waitForTimeout(1100);
+  await page.screenshot({path:savePath(testInfo,'04-aula-mobile.png'),animations:'disabled'});
   const dimensions=await page.evaluate(()=>({
     outer:document.documentElement.scrollWidth,
     viewport:document.documentElement.clientWidth
