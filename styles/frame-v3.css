@@ -213,10 +213,11 @@
     align-items:stretch;
   }
   .intro-overlay .landing-layer-aurora{
-    background-image:linear-gradient(111deg,rgba(3,13,26,.9) 0%,rgba(4,23,40,.88) 35%,
+    background-image:radial-gradient(circle 330px at var(--look-x,65%) var(--look-y,35%),rgba(92,186,217,.13),transparent 75%),
+                     linear-gradient(111deg,rgba(3,13,26,.9) 0%,rgba(4,23,40,.88) 35%,
                                       rgba(7,34,55,.6) 75%,rgba(5,20,35,.82) 100%),
                      url("../assets/soluz-atmosphere.svg");
-    background-size:cover,cover;
+    background-size:cover,cover,cover;
     background-position:center,center;
     background-repeat:no-repeat;
   }
