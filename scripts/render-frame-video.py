@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
+import imageio_ffmpeg
 
 W, H, FPS, SECONDS = 960, 540, 20, 8
 OUT = Path("assets")
@@ -121,7 +122,7 @@ def main():
     first = frame(0)
     first.save(POSTER, "WEBP", quality=83, method=6)
     command = [
-        "ffmpeg","-y","-hide_banner","-loglevel","error",
+        imageio_ffmpeg.get_ffmpeg_exe(),"-y","-hide_banner","-loglevel","error",
         "-f","rawvideo","-vcodec","rawvideo","-pix_fmt","rgb24",
         "-s",f"{W}x{H}","-r",str(FPS),"-i","-",
         "-an","-c:v","libx264","-pix_fmt","yuv420p",
